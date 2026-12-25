@@ -18,6 +18,7 @@ Windows- und Android-Geräte. Der Sync-Server läuft auf einer Synology, nur im 
 | 2026-12-25 | `ci.yml`: macOS-, iOS- und Docker-Jobs entfernt (kein Upload nach ghcr.io mehr). Tests bleiben. |
 | 2026-12-25 | `release.yml` läuft nur noch im Original (`termoso/termoso`). |
 | 2026-12-25 | Bridge- und Backup-Image werden nicht gebaut. |
+| 2026-12-25 | Sicherheitsupdates der Abhängigkeiten in eigenem PR nach dem Test-Build. |
 
 ## Stand
 
@@ -39,3 +40,7 @@ Actions → Lauf des Pull Requests → Artifacts:
   `apps/desktop/src-tauri/tauri.conf.json`). In Test-Builds keine Updates installieren.
 - Die Windows-App hat dieselbe Kennung wie das Original und kann es überschreiben.
 - Eigene Signaturschlüssel (Android, Updater) erzeugt und sichert der Besitzer selbst.
+- `cargo deny` meldet noch `curve25519-dalek` 4.1.3 (RUSTSEC-2026-0620, nur bei
+  Nightly-Builds mit AVX-512 betroffen; wir bauen mit Stable) und `chrono` als nicht
+  mehr gepflegt (RUSTSEC-2026-0543). Beides braucht Änderungen im Original oder einen
+  Eintrag in `deny.toml`.
