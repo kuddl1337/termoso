@@ -19,10 +19,16 @@ Windows- und Android-Geräte. Der Sync-Server läuft auf einer Synology, nur im 
 | 2026-12-25 | `release.yml` läuft nur noch im Original (`termoso/termoso`). |
 | 2026-12-25 | Bridge- und Backup-Image werden nicht gebaut. |
 | 2026-12-25 | Sicherheitsupdates der Abhängigkeiten in eigenem PR nach dem Test-Build. |
+| 2026-12-25 | Synology: eigene Compose-Datei in `deploy/synology/`, HTTP im LAN als Standard, HTTPS optional über den DSM-Reverse-Proxy. |
 
 ## Stand
 
 Schritt 1 (Test-Build) ohne eigene Signatur und ohne Veröffentlichung.
+
+## Sync-Server
+
+Anleitung: [SYNOLOGY.md](SYNOLOGY.md). Die Apps akzeptieren `http://` und `https://`;
+HTTPS nur mit öffentlich vertrautem Zertifikat (`webpki-roots`, keine eigene CA).
 
 ## Test-Artefakte
 
