@@ -7,8 +7,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.termoso.android.R
 import com.termoso.android.data.AccountManager
-import com.termoso.android.data.CLOUD_URL
-import com.termoso.android.data.ServerChoice
 import com.termoso.android.data.userMessage
 import com.termoso.android.str
 import com.termoso.core.Fido2Listener
@@ -79,7 +77,6 @@ class SignInViewModel(
     private val consumeSso: (String) -> Unit,
 ) : ViewModel() {
     var mode by mutableStateOf(initialMode)
-    var server by mutableStateOf(ServerChoice.Cloud)
     var serverUrl by mutableStateOf("https://")
     var probe by mutableStateOf<ServerProbe>(ServerProbe.Idle)
     var email by mutableStateOf("")
@@ -130,7 +127,6 @@ class SignInViewModel(
             is LoginOutcome.DeviceApprovalRequired -> step = AuthStep.DeviceApproval(pending.emailHint)
             else -> {}
         }
-        if (server == ServerChoice.Cloud) scheduleProbe()
         viewModelScope.launch {
             ssoCallbacks.filterNotNull().collect { flowId ->
                 consumeSso(flowId)
@@ -140,24 +136,9 @@ class SignInViewModel(
     }
 
     val effectiveUrl: String
-        get() = if (server == ServerChoice.Cloud) CLOUD_URL else serverUrl.trim().trimEnd('/')
-
-    fun chooseServer(choice: ServerChoice) {
-        if (server == choice) return
-        server = choice
-        probe = ServerProbe.Idle
-        error = null
-        cancelSso()
-        scheduleProbe()
-    }
+        get() = serverUrl.trim().trimEnd('/')
 
     fun editServerUrl(url: String) {
-        // The cloud address typed under "Self-hosted" is the same thing as the Cloud choice.
-        if (url.trim().trimEnd('/').removePrefix("https://") == CLOUD_URL.removePrefix("https://")) {
-            serverUrl = "https://"
-            chooseServer(ServerChoice.Cloud)
-            return
-        }
         serverUrl = url
         probe = ServerProbe.Idle
         cancelSso()
@@ -165,18 +146,15 @@ class SignInViewModel(
     }
 
     /**
-     * Probe the server a moment after the user stops typing (or at once for the
-     * cloud): the result tells whether registration is open and which SSO
-     * providers to offer.
+     * Probe the server a moment after the user stops typing: the result tells
+     * whether registration is open and which SSO providers to offer.
      */
     private fun scheduleProbe() {
         probeJob?.cancel()
-        if (server == ServerChoice.SelfHosted) {
-            val hostPart = serverUrl.trim().substringAfter("://", "")
-            if (hostPart.isBlank() || !hostPart.any { it.isLetterOrDigit() }) return
-        }
+        val hostPart = serverUrl.trim().substringAfter("://", "")
+        if (hostPart.isBlank() || !hostPart.any { it.isLetterOrDigit() }) return
         probeJob = viewModelScope.launch {
-            if (server == ServerChoice.SelfHosted) delay(600)
+            delay(600)
             probeNow()
         }
     }
@@ -241,7 +219,7 @@ class SignInViewModel(
         val mail = email.trim()
         val viaSso = sso is SsoState.Verified
         error = when {
-            server == ServerChoice.SelfHosted && url.substringAfter("://", "").isBlank() -> str(R.string.enter_your_server_address)
+            url.substringAfter("://", "").isBlank() -> str(R.string.enter_your_server_address)
             mail.isEmpty() || !mail.contains('@') -> str(R.string.enter_a_valid_email_address)
             password.isEmpty() -> str(R.string.enter_your_password)
             mode == AuthMode.Register && password.length < 12 -> str(R.string.use_at_least_12_characters_for_the_master)
@@ -294,7 +272,7 @@ class SignInViewModel(
     fun startSso(provider: SsoProviderCard) {
         if (busy) return
         val url = effectiveUrl
-        if (server == ServerChoice.SelfHosted && url.substringAfter("://", "").isBlank()) {
+        if (url.substringAfter("://", "").isBlank()) {
             error = str(R.string.enter_your_server_address)
             return
         }

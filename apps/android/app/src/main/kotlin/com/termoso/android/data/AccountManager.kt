@@ -39,12 +39,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** Termoso Cloud — the free hosted server. Same constant as the desktop client. */
-const val CLOUD_URL = "https://app.termoso.dev"
-
-/** Which server a sign-in targets. */
-enum class ServerChoice { Cloud, SelfHosted }
-
 /** The user dismissed the re-authentication prompt; the guarded action did not run. */
 class ReauthCancelled : Exception(str(R.string.cancelled))
 

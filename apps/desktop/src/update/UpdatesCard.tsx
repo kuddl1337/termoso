@@ -7,8 +7,7 @@ import { formatSize } from "@/sftp/format";
 import { checkForUpdates, installUpdate, restartToUpdate, useUpdate } from "./store";
 import { tr } from "@/i18n";
 
-export const DEFAULT_FEED =
-  "https://github.com/termoso/termoso/releases/latest/download/latest.json";
+export const DEFAULT_FEED = "https://updates.invalid/latest.json";
 
 export function UpdatesCard({
   settings,

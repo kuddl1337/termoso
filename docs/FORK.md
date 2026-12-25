@@ -19,6 +19,10 @@ Windows- und Android-Geräte. Der Sync-Server läuft auf einer Synology, nur im 
 | 2026-12-25 | `release.yml` läuft nur noch im Original (`termoso/termoso`). |
 | 2026-12-25 | Bridge- und Backup-Image werden nicht gebaut. |
 | 2026-12-25 | Sicherheitsupdates der Abhängigkeiten in eigenem PR nach dem Test-Build. |
+| 2026-12-25 | Windows und Android: keine „Termoso Cloud“ mehr, nur noch die eigene Server-URL. Die Adresse steht nicht im Code, sie wird bei der Anmeldung eingegeben. |
+| 2026-12-25 | Links in den Apps (Quellcode, Doku, Downloads) zeigen auf den Fork, mit Hinweis „geänderter Fork von termoso/termoso“. |
+| 2026-12-25 | Updater abgeschaltet (`UPDATES_ENABLED` in `update.rs`), Adresse ist ein Platzhalter. Signaturprüfung unverändert. |
+| 2026-12-25 | Android App Links zeigen auf den Platzhalter `termoso.invalid` (im LAN nicht nutzbar). |
 
 ## Stand
 
@@ -36,8 +40,12 @@ Actions → Lauf des Pull Requests → Artifacts:
 
 ## Offen
 
-- Updater zeigt noch auf das Original (Adresse und öffentlicher Schlüssel in
-  `apps/desktop/src-tauri/tauri.conf.json`). In Test-Builds keine Updates installieren.
+- Updater einschalten: eigene Adresse und eigenen öffentlichen Schlüssel eintragen
+  (`tauri.conf.json`, `update.rs`, `UpdatesCard.tsx`), dann `UPDATES_ENABLED = true`.
+  Bis dahin steht in `tauri.conf.json` noch der öffentliche Schlüssel des Originals.
+- Web-Oberfläche und E-Mails des Servers verlinken noch auf das Original.
+- Anmelden: `http://` funktioniert im LAN. `https://` nur mit öffentlich vertrautem
+  Zertifikat, selbst signierte oder private CAs lehnen die Apps ab.
 - Die Windows-App hat dieselbe Kennung wie das Original und kann es überschreiben.
 - Eigene Signaturschlüssel (Android, Updater) erzeugt und sichert der Besitzer selbst.
 - `cargo deny` meldet noch `curve25519-dalek` 4.1.3 (RUSTSEC-2026-0620, nur bei

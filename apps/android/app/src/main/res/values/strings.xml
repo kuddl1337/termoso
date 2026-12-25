@@ -647,7 +647,7 @@
     <string name="app_lock_is_off">App lock is off</string>
     <string name="could_not_change_app_lock">Could not change app lock</string>
     <string name="settings">Settings</string>
-    <string name="free_forever_e2e_encrypted_sync_or_your_own">Free forever · E2E-encrypted sync · or your own server</string>
+    <string name="free_forever_e2e_encrypted_sync_or_your_own">E2E-encrypted sync with your own server</string>
     <string name="synced_live">synced · live</string>
     <string name="synced">synced</string>
     <string name="syncing_2">syncing…</string>
@@ -691,9 +691,9 @@
     <string name="privacy">Privacy</string>
     <string name="no_telemetry_no_analytics_no_accounts_required">No telemetry, no analytics, no accounts required</string>
     <string name="source_code">Source code</string>
-    <string name="agpl_licensed_on_github">AGPL-licensed, on GitHub</string>
+    <string name="agpl_licensed_on_github">Modified fork of termoso/termoso · AGPL</string>
     <string name="open_source_licenses">Open-source licenses</string>
-    <string name="termoso_reports_to_you_not_on_you_no">Termoso reports to you, not on you.\n\n• No telemetry, crash reporting or analytics SDKs — the app contains none.\n• Hosts, keys, passwords and settings live in an encrypted database on this device; the key is wrapped by Android Keystore and never written in plain text.\n• Private keys leave the device only when you export them yourself.\n• When you sign in to a Termoso server (Termoso Cloud or your own), only end-to-end encrypted data is synced — the server cannot read your vault.\n• No ads, no plans, no upsells. Free software, forever.</string>
+    <string name="termoso_reports_to_you_not_on_you_no">Termoso reports to you, not on you.\n\n• No telemetry, crash reporting or analytics SDKs — the app contains none.\n• Hosts, keys, passwords and settings live in an encrypted database on this device; the key is wrapped by Android Keystore and never written in plain text.\n• Private keys leave the device only when you export them yourself.\n• When you sign in to a Termoso server, only end-to-end encrypted data is synced — the server cannot read your vault.\n• No ads, no plans, no upsells. Free software, forever.</string>
     <string name="termoso_agpl_3_0_bundled_terminal_fonts_jetbrains">Termoso — AGPL-3.0.\n\nBundled terminal fonts:\n• JetBrains Mono — SIL Open Font License 1.1\n• Fira Code — SIL Open Font License 1.1\n• Source Code Pro — SIL Open Font License 1.1\n• Ubuntu Mono — Ubuntu Font Licence 1.0\n\nFull texts ship in apps/android/licenses in the source tree. Rust and Android library notices are listed in the repository.\n\nLinux environment (bundled native binaries, run as separate processes):\n• PRoot 5.1.107 (Termux build) — GPL-2.0\n• talloc 2.5.0 — LGPL-3.0\n• libandroid-shmem 0.7 — MIT\nDetails and sources: res/raw/license_proot.txt. Root filesystems (Alpine, Ubuntu) are downloaded from the distributions\u2019 mirrors and are not part of the app.</string>
     <string name="terminal_appearance">Terminal appearance</string>
     <string name="font">Font</string>
@@ -1204,7 +1204,6 @@
     <string name="welcome_to_termoso">Welcome to Termoso</string>
     <string name="free_open_source_ssh_client_end_to_end">Free, open-source SSH client. End-to-end encrypted sync, teams and live sharing — no telemetry.</string>
     <string name="create_a_free_account">Create a free account</string>
-    <string name="termoso_cloud_is_completely_free_for_everyone_no">Termoso Cloud is completely free for everyone — no limits, no plans, no strings attached. Or sign in to your own self-hosted server.</string>
     <string name="continue_without_sync">Continue without sync</string>
     <string name="free_forever_open_source_no_telemetry">Free forever · Open source · No telemetry</string>
     <string name="system">System</string>
@@ -1253,7 +1252,6 @@
     <string name="min_ago">%1$d min ago</string>
     <string name="h_ago">%1$d h ago</string>
     <string name="d_ago">%1$d d ago</string>
-    <string name="cloud_server_blurb">%1$s · free forever, no limits, no plans. Everything is end-to-end encrypted — the server never sees your hosts, keys or passwords.</string>
     <string name="sep_no_email">" · no email"</string>
     <string name="ssh_id_delete_text">@%1$s and every key published under it are removed from the server; the passkeys on this phone are wiped.</string>
     <string name="quick_connect_placeholder">user@host, telnet://host or link</string>
