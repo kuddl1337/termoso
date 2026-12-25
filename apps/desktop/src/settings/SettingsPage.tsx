@@ -12,6 +12,7 @@ import {
   Switch,
   TextField,
   Typography,
+  Link,
 } from "@mui/material";
 import PersonRoundedIcon from "@mui/icons-material/PersonRounded";
 import GroupsRoundedIcon from "@mui/icons-material/GroupsRounded";
@@ -27,6 +28,7 @@ import SystemUpdateAltRoundedIcon from "@mui/icons-material/SystemUpdateAltRound
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import ShieldRoundedIcon from "@mui/icons-material/ShieldRounded";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { openUrl } from "@tauri-apps/plugin-opener";
 import { AccountPage } from "@/account/AccountPage";
 import {
   type SettingsPage as PageId,
@@ -964,6 +966,19 @@ function About() {
             </Value>
           }
         />
+      </SectionCard>
+
+      <SectionCard title={tr("Source code")}>
+        <Typography variant="body2" color="text.secondary">
+          {tr("Modified fork of termoso/termoso, licensed under AGPL-3.0.")}{" "}
+          <Link
+            component="button"
+            type="button"
+            onClick={() => void openUrl("https://github.com/kuddl1337/termoso")}
+          >
+            {tr("AGPL-3.0 on GitHub")}
+          </Link>
+        </Typography>
       </SectionCard>
 
       <SectionCard title={tr("Privacy")}>

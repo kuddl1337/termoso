@@ -248,10 +248,7 @@ function AccountAvatar() {
                 <ListItemIcon>
                   <LoginRoundedIcon fontSize="small" />
                 </ListItemIcon>
-                <ListItemText
-                  primary={tr("Sign in")}
-                  secondary={tr("Termoso Cloud or your own server")}
-                />
+                <ListItemText primary={tr("Sign in")} secondary={tr("Your own server")} />
               </MenuItem>,
             ]}
       </Menu>
