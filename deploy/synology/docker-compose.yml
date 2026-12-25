@@ -1,0 +1,106 @@
+# Termoso sync server for a Synology NAS (amd64, Container Manager), LAN only.
+# Derived from ../docker-compose.yml. Guide (German): docs/SYNOLOGY.md.
+#
+# Differences to the upstream stack: the server image is imported by hand
+# (never pulled), ports bind to the NAS LAN address, no reverse proxy, no
+# bridge/backup/caddy services, no RustFS console port.
+
+name: termoso
+
+services:
+  api:
+    image: termoso-server:fork-test
+    pull_policy: never
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      TERMOSO_BIND: 0.0.0.0:8080
+      TERMOSO_DATABASE_URL: postgres://termoso:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/termoso
+      TERMOSO_REDIS_URL: redis://redis:6379
+      TERMOSO_S3__ENDPOINT: http://rustfs:9000
+      TERMOSO_S3__BUCKET: termoso-logs
+      TERMOSO_S3__ACCESS_KEY: ${RUSTFS_ACCESS_KEY:?set RUSTFS_ACCESS_KEY}
+      TERMOSO_S3__SECRET_KEY: ${RUSTFS_SECRET_KEY:?set RUSTFS_SECRET_KEY}
+      TERMOSO_S3__REGION: us-east-1
+      # Addresses the apps use. Override both in .env when you put HTTPS in front.
+      TERMOSO_PUBLIC_URL: ${TERMOSO_PUBLIC_URL:-http://${NAS_IP:?set NAS_IP}:${TERMOSO_PORT:-8080}}
+      TERMOSO_S3__PUBLIC_ENDPOINT: ${TERMOSO_S3__PUBLIC_ENDPOINT:-http://${NAS_IP:?set NAS_IP}:${RUSTFS_PORT:-9000}}
+      # "true" only behind a reverse proxy, otherwise clients could spoof their IP.
+      TERMOSO_TRUST_PROXY: ${TERMOSO_TRUST_PROXY:-false}
+      TERMOSO_LANDING: "false"
+      TERMOSO_SWAGGER_UI: "false"
+    ports:
+      - "${NAS_IP:?set NAS_IP}:${TERMOSO_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rustfs:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/termoso-server", "--healthcheck"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: termoso
+      POSTGRES_DB: termoso
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U termoso -d termoso"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    security_opt:
+      - no-new-privileges:true
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "60", "1", "--appendonly", "no", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    security_opt:
+      - no-new-privileges:true
+
+  rustfs:
+    image: rustfs/rustfs:1.0.0
+    restart: unless-stopped
+    environment:
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:?set RUSTFS_ACCESS_KEY}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:?set RUSTFS_SECRET_KEY}
+      RUSTFS_CONSOLE_ENABLE: "false"
+    ports:
+      - "${NAS_IP:?set NAS_IP}:${RUSTFS_PORT:-9000}:9000"
+    volumes:
+      - rustfs:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  postgres:
+  redis:
+  rustfs:
