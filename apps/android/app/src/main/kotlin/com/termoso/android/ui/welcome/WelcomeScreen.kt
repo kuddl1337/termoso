@@ -89,13 +89,6 @@ fun WelcomeScreen(onCreateAccount: () -> Unit, onSignIn: () -> Unit, onContinueO
                 modifier = Modifier.fillMaxWidth().height(48.dp),
                 shape = RoundedCornerShape(12.dp),
             ) { Text(stringResource(R.string.sign_in), color = DarkLayers.text) }
-            Spacer(Modifier.height(12.dp))
-            Text(
-                stringResource(R.string.termoso_cloud_is_completely_free_for_everyone_no),
-                style = MaterialTheme.typography.bodySmall,
-                color = DarkLayers.secondary,
-                textAlign = TextAlign.Center,
-            )
             Spacer(Modifier.weight(1f))
             TextButton(onClick = onContinueOffline) {
                 Text(stringResource(R.string.continue_without_sync), color = DarkLayers.text)

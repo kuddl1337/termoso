@@ -16,9 +16,12 @@ use crate::state::AppState;
 
 pub const UPDATE_EVENT: &str = "update";
 
-/// Release feed used when `Settings::update_url` is empty.
-pub const DEFAULT_FEED: &str =
-    "https://github.com/termoso/termoso/releases/latest/download/latest.json";
+/// Off until this fork has its own feed and signing key: the key in
+/// `tauri.conf.json` is still the original project's, so no feed is contacted.
+pub const UPDATES_ENABLED: bool = false;
+
+/// Release feed used when `Settings::update_url` is empty. Placeholder.
+pub const DEFAULT_FEED: &str = "https://updates.invalid/latest.json";
 
 /// Pending update found by the last check; kept in Rust so the webview only
 /// ever sees metadata.
@@ -84,6 +87,12 @@ fn emit<R: Runtime>(app: &AppHandle<R>, ev: UpdateEvent) {
 
 /// Contact the configured feed once and remember the result.
 pub async fn check<R: Runtime>(app: &AppHandle<R>) -> Result<Option<UpdateInfo>> {
+    if !UPDATES_ENABLED {
+        return Err(DesktopError::new(
+            "update",
+            "updates are not set up in this build yet",
+        ));
+    }
     let settings = app.state::<AppState>().settings()?;
     let url = feed_url(&settings.update_url)?;
     let updater = app

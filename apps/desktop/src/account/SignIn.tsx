@@ -20,8 +20,6 @@ import {
   useColorScheme,
 } from "@mui/material";
 import ContentCopyRoundedIcon from "@mui/icons-material/ContentCopyRounded";
-import CloudOutlinedIcon from "@mui/icons-material/CloudOutlined";
-import DnsOutlinedIcon from "@mui/icons-material/DnsOutlined";
 import VerifiedUserOutlinedIcon from "@mui/icons-material/VerifiedUserOutlined";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Field } from "@/components/ui";
@@ -30,7 +28,7 @@ import * as ipc from "@/ipc/commands";
 import type { SsoDiscoverResponse } from "@/ipc/types";
 import { keys, type useAccount } from "@/ipc/hooks";
 import { createStore, useStore } from "@/lib/store";
-import { CLOUD_HOST, CLOUD_URL, normalizeServerUrl } from "@/lib/cloud";
+import { normalizeServerUrl } from "@/lib/cloud";
 import {
   errorMessage,
   isDesktopError,
@@ -69,7 +67,6 @@ export function pendingTitle(pending: LoginOutcome): string {
     : tr("Two-factor verification");
 }
 
-type Where = "cloud" | "custom";
 type Mode = "login" | "register";
 
 /**
@@ -87,8 +84,8 @@ export function RecoveryPrompt() {
 }
 
 /**
- * Sign in / create account against Termoso Cloud or a self-hosted server.
- * The server is only probed once the user picked it; nothing is contacted
+ * Sign in / create account against your own server.
+ * The server is only probed once the user typed it; nothing is contacted
  * before that.
  */
 export function SignInForm({
@@ -104,8 +101,7 @@ export function SignInForm({
   // remounts of this form; pick the server it was started against back up.
   const ssoState = useStore(ssoStore, (s) => s);
   const resumed = ssoState.phase !== "idle" ? ssoState.serverUrl : null;
-  const [where, setWhere] = useState<Where>(resumed && resumed !== CLOUD_URL ? "custom" : "cloud");
-  const [serverUrl, setServerUrl] = useState(resumed && resumed !== CLOUD_URL ? resumed : "");
+  const [serverUrl, setServerUrl] = useState(resumed ?? "");
   const [touched, setTouched] = useState(resumed !== null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -113,7 +109,7 @@ export function SignInForm({
   const [invite, setInvite] = useState("");
   const [chosenMode, setMode] = useState<Mode>("login");
 
-  const url = where === "cloud" ? CLOUD_URL : normalizeServerUrl(serverUrl);
+  const url = normalizeServerUrl(serverUrl);
   const info = useQuery({
     queryKey: ["serverInfo", url],
     queryFn: () => ipc.accountServerInfo(url ?? ""),
@@ -241,92 +237,28 @@ export function SignInForm({
       ? `${info.data.name} · v${info.data.version}${registrationClosed ? ` · ${tr("invite only")}` : ""}`
       : info.isFetching
         ? tr("Checking server…")
-        : where === "cloud"
-          ? " "
-          : tr("Enter the address of your Termoso server");
+        : tr("Enter the address of your Termoso server");
 
   return (
     <Stack spacing={2}>
-      <ToggleButtonGroup
-        exclusive
-        fullWidth
-        value={where}
-        onChange={(_, v: Where | null) => {
-          if (!v) return;
-          setWhere(v);
-          setTouched(true);
-        }}
-      >
-        <ToggleButton value="cloud">
-          <CloudOutlinedIcon sx={{ fontSize: 16, mr: 0.75 }} />
-          {tr("Termoso Cloud")}
-        </ToggleButton>
-        <ToggleButton value="custom">
-          <DnsOutlinedIcon sx={{ fontSize: 16, mr: 0.75 }} />
-          {tr("Own server")}
-        </ToggleButton>
-      </ToggleButtonGroup>
-
-      {where === "custom" ? (
-        <Field label={tr("Server URL")}>
-          <TextField
-            autoFocus={autoFocus}
-            placeholder="https://termoso.example.com"
-            value={serverUrl}
-            onChange={(e) => {
-              // The cloud address typed under "Own server" is the same thing as the Cloud tab.
-              if (normalizeServerUrl(e.target.value) === CLOUD_URL) {
-                setServerUrl("");
-                setWhere("cloud");
-              } else {
-                setServerUrl(e.target.value);
-              }
-              setTouched(true);
-            }}
-            error={info.isError}
-            helperText={serverLine}
-            slotProps={{
-              input: {
-                endAdornment: info.isFetching ? <CircularProgress size={14} /> : undefined,
-              },
-            }}
-          />
-        </Field>
-      ) : (
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            gap: 1.25,
-            px: 1.5,
-            py: 1.25,
-            borderRadius: 2,
-            bgcolor: "surface.highest",
+      <Field label={tr("Server URL")}>
+        <TextField
+          autoFocus={autoFocus}
+          placeholder="https://termoso.example.com"
+          value={serverUrl}
+          onChange={(e) => {
+            setServerUrl(e.target.value);
+            setTouched(true);
           }}
-        >
-          <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Typography variant="body2" sx={{ fontWeight: 500 }}>
-              {CLOUD_HOST}
-            </Typography>
-            <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
-              {tr(
-                "Completely free for everyone — no limits, no plans, no strings attached. End-to-end encrypted, no telemetry.",
-              )}
-            </Typography>
-            {(info.data !== undefined || info.isError || info.isFetching) && (
-              <Typography
-                variant="caption"
-                color={info.isError ? "error" : "text.disabled"}
-                noWrap
-                sx={{ mt: 0.25 }}
-              >
-                {serverLine}
-              </Typography>
-            )}
-          </Box>
-          {info.isFetching && <CircularProgress size={14} />}
-        </Box>
-      )}
+          error={info.isError}
+          helperText={serverLine}
+          slotProps={{
+            input: {
+              endAdornment: info.isFetching ? <CircularProgress size={14} /> : undefined,
+            },
+          }}
+        />
+      </Field>
 
       {waiting ? (
         <SsoWaiting provider={sso.provider} onCancel={() => void cancelSso()} />
@@ -344,7 +276,6 @@ export function SignInForm({
           ) : (
             <Field label={tr("Email")}>
               <TextField
-                autoFocus={autoFocus && where === "cloud"}
                 type="email"
                 autoComplete="username"
                 value={email}
@@ -365,7 +296,7 @@ export function SignInForm({
                 <Button
                   color="inherit"
                   size="small"
-                  onClick={() => void openUrl("https://termoso.dev/#download")}
+                  onClick={() => void openUrl("https://github.com/kuddl1337/termoso/releases")}
                 >
                   {tr("Download")}
                 </Button>

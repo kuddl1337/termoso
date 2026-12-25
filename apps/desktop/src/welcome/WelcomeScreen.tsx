@@ -10,11 +10,11 @@ import { sizes } from "@/theme/theme";
 import { WindowControls } from "@/app/WindowControls";
 import { tr, trx } from "@/i18n";
 
-const REPO_URL = "https://github.com/termoso/termoso";
+const REPO_URL = "https://github.com/kuddl1337/termoso";
 
 /**
- * First thing shown while nobody is signed in: sign in to Termoso Cloud, to
- * your own server, or carry on offline — everything works without an account.
+ * First thing shown while nobody is signed in: sign in to your own
+ * server or carry on offline — everything works without an account.
  */
 export function WelcomeScreen({ settings }: { settings: Settings }) {
   const status = useAccount();

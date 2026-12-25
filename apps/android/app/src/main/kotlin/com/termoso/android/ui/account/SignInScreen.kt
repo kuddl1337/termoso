@@ -57,8 +57,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.termoso.android.R
 import com.termoso.android.data.AccountManager
 import com.termoso.android.data.AppContainer
-import com.termoso.android.data.CLOUD_URL
-import com.termoso.android.data.ServerChoice
 import com.termoso.android.str
 import com.termoso.android.ui.components.FormField
 import com.termoso.android.ui.components.SecretField
@@ -74,7 +72,7 @@ import com.termoso.core.Fido2Transport
 import com.termoso.core.MfaMethod
 
 /**
- * Sign in / create account against Termoso Cloud or a self-hosted server,
+ * Sign in / create account against your own server,
  * including MFA, device approval and the one-time recovery phrase.
  * [onDone] fires once the account is signed in and (for sign-up) the
  * recovery phrase was acknowledged.
@@ -173,35 +171,15 @@ private fun CredentialsForm(vm: SignInViewModel, onDone: () -> Unit) {
         }
 
         Text(stringResource(R.string.server), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        val servers = listOf(ServerChoice.Cloud to "Termoso Cloud", ServerChoice.SelfHosted to stringResource(R.string.self_hosted))
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            servers.forEachIndexed { i, (s, label) ->
-                SegmentedButton(
-                    selected = vm.server == s,
-                    onClick = { vm.chooseServer(s) },
-                    shape = SegmentedButtonDefaults.itemShape(i, servers.size),
-                    enabled = !vm.busy,
-                ) { SegmentedLabel(label) }
-            }
-        }
-        when (vm.server) {
-            ServerChoice.Cloud -> Text(
-                stringResource(R.string.cloud_server_blurb, CLOUD_URL.removePrefix("https://")),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            ServerChoice.SelfHosted -> {
-                FormField(
-                    value = vm.serverUrl,
-                    onChange = vm::editServerUrl,
-                    label = stringResource(R.string.server_address),
-                    placeholder = "https://termoso.example.com",
-                    keyboard = KeyboardType.Uri,
-                    enabled = !vm.busy,
-                )
-                ServerProbeLine(vm.probe)
-            }
-        }
+        FormField(
+            value = vm.serverUrl,
+            onChange = vm::editServerUrl,
+            label = stringResource(R.string.server_address),
+            placeholder = "https://termoso.example.com",
+            keyboard = KeyboardType.Uri,
+            enabled = !vm.busy,
+        )
+        ServerProbeLine(vm.probe)
     }
 
     Text(stringResource(R.string.account), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -558,7 +536,7 @@ private fun UpdateRequiredCard(detail: String) {
         Spacer(Modifier.height(4.dp))
         Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         Spacer(Modifier.height(8.dp))
-        Button(onClick = { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://termoso.dev/#download"))) }) {
+        Button(onClick = { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/kuddl1337/termoso/releases"))) }) {
             Text(stringResource(R.string.download))
         }
     }

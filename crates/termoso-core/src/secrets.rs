@@ -25,8 +25,15 @@ use zeroize::Zeroizing;
 
 use crate::error::{CoreError, Result};
 
+/// Profile folder and keychain name. The fork's Windows app has its own, so it
+/// never touches the vault of an installed original Termoso.
+const APP_NAMESPACE: &str = if cfg!(windows) {
+    "termoso-fork"
+} else {
+    "termoso"
+};
 #[cfg(feature = "keychain")]
-const SERVICE: &str = "termoso";
+const SERVICE: &str = APP_NAMESPACE;
 const FILE_NAME: &str = "master.key";
 const PASSWORD_FILE_NAME: &str = "master.pw";
 const PASSWORD_FORMAT_VERSION: u32 = 1;
@@ -350,7 +357,7 @@ fn write_atomic(
 pub fn default_profile_dir(profile: &str) -> PathBuf {
     dirs::data_dir()
         .unwrap_or_else(|| PathBuf::from("."))
-        .join("termoso")
+        .join(APP_NAMESPACE)
         .join(profile)
 }
 

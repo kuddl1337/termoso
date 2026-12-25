@@ -1,3 +1,5 @@
+> **Modified fork** of [termoso/termoso](https://github.com/termoso/termoso) (AGPL-3.0). Status and decisions: [docs/FORK.md](docs/FORK.md).
+
 <p align="center"><img src=".github/banner.svg" alt="Termoso" width="100%"></p>
 
 <p align="center"><img src=".github/screens/terminal.png" alt="Termoso desktop: terminal with tabs and splits" width="100%"></p>
