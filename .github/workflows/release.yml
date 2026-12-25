@@ -53,6 +53,8 @@ env:
 jobs:
   version:
     name: version consistency
+    # Fork: never release from here. All other jobs need this one and are skipped.
+    if: github.repository == 'termoso/termoso'
     runs-on: ubuntu-latest
     permissions:
       contents: write

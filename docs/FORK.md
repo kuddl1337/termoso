@@ -1,0 +1,41 @@
+# Fork: Stand und Entscheidungen
+
+Fork von [termoso/termoso](https://github.com/termoso/termoso) (AGPL-3.0) für eigene
+Windows- und Android-Geräte. Der Sync-Server läuft auf einer Synology, nur im LAN.
+
+## Umfang
+
+- Nur Server (amd64), Windows x64 und Android arm64. Kein iOS, macOS, Linux-Desktop.
+- Nah am Original bleiben.
+- Updates später: Android über Obtainium, Windows über den Updater mit eigener Adresse.
+
+## Entscheidungen
+
+| Datum | Entscheidung |
+|---|---|
+| 2026-12-25 | Neuer Workflow `fork-build.yml` für Server-Image und Windows-Installer, nur als Artefakte. |
+| 2026-12-25 | Test-APK kommt aus dem vorhandenen `android`-Job in `ci.yml` (Debug-Build, arm64). |
+| 2026-12-25 | `ci.yml`: macOS-, iOS- und Docker-Jobs entfernt (kein Upload nach ghcr.io mehr). Tests bleiben. |
+| 2026-12-25 | `release.yml` läuft nur noch im Original (`termoso/termoso`). |
+| 2026-12-25 | Bridge- und Backup-Image werden nicht gebaut. |
+
+## Stand
+
+Schritt 1 (Test-Build) ohne eigene Signatur und ohne Veröffentlichung.
+
+## Test-Artefakte
+
+Actions → Lauf des Pull Requests → Artifacts:
+
+| Artefakt | Quelle | Hinweis |
+|---|---|---|
+| `termoso-windows-x64-installer` | Fork build | Unsigniert, SmartScreen warnt. |
+| `termoso-android-debug` | CI | Wegwerf-Schlüssel pro Lauf: vor jedem Update deinstallieren. |
+| `termoso-server-amd64` | Fork build | `docker load -i termoso-server-amd64.tar` |
+
+## Offen
+
+- Updater zeigt noch auf das Original (Adresse und öffentlicher Schlüssel in
+  `apps/desktop/src-tauri/tauri.conf.json`). In Test-Builds keine Updates installieren.
+- Die Windows-App hat dieselbe Kennung wie das Original und kann es überschreiben.
+- Eigene Signaturschlüssel (Android, Updater) erzeugt und sichert der Besitzer selbst.
