@@ -56,8 +56,9 @@ freigeben. **Im Router keine Portweiterleitung einrichten.**
 
 ## 4. Apps verbinden
 
-In der Windows- und Android-App beim Anmelden den eigenen Server wählen,
-`http://NAS_IP:8080` eintragen und ein Konto erstellen. Das erste Konto ist der
+In der Windows- und Android-App beim Anmelden als Server-URL `http://NAS_IP:8080`
+eintragen (auf `http://` achten, ein vorbelegtes `https://` ersetzen) und ein Konto
+erstellen. Das erste Konto ist der
 Besitzer. Notiere die angezeigten 24 Wiederherstellungswörter: ohne SMTP gibt es
 keine E-Mails vom Server.
 
