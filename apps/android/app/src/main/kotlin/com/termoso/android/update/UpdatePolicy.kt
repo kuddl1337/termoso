@@ -5,8 +5,8 @@ import org.json.JSONObject
 import java.net.URI
 import java.net.URISyntaxException
 
-/** Off until this fork has its own signing key and a first signed release. */
-const val UPDATES_ENABLED = false
+/** Release builds look for updates in this fork's releases; debug builds never do. */
+const val UPDATES_ENABLED = true
 
 /** Latest published release of the fork; drafts and pre-releases are never returned. */
 const val LATEST_RELEASE_URL = "https://api.github.com/repos/kuddl1337/termoso/releases/latest"

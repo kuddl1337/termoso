@@ -30,6 +30,7 @@ Windows- und Android-Geräte. Der Sync-Server läuft auf einer Synology, nur im 
 | 2026-12-26 | Android: Updater in der App statt Obtainium (noch abgeschaltet). `versionCode` = `MMmmpp` × 100 + Fork-Nummer (`-Ptermoso.forkBuild`). |
 | 2026-12-26 | Eigenes Logo (Entwurf „Prompt“) für Windows und Android statt des Termoso-Zeichens. |
 | 2026-12-26 | Signierte Releases über `fork-release.yml`, Secrets in der geschützten Umgebung `release`, Ergebnis ist immer ein Entwurf. Version immer `X.Y.Z-fork.N`. |
+| 2026-12-26 | Beide Updater eingeschaltet, mit eigenem Schlüssel und den Releases dieses Forks als Quelle. |
 
 ## Releases
 
@@ -47,8 +48,8 @@ Einmalig:
    `ANDROID_KEYSTORE_PASSWORD` (Alias `termoso`), `TAURI_SIGNING_PRIVATE_KEY`,
    `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
 4. Per PR die öffentlichen Werte einchecken: `apps/android/release-cert.sha256`
-   (SHA-256 des Zertifikats) und `plugins.updater.pubkey` in `tauri.conf.json`. Im selben
-   PR beide Updater einschalten (siehe „Offen“). Ohne die Werte bricht der Workflow ab.
+   (SHA-256 des Zertifikats) und `plugins.updater.pubkey` in `tauri.conf.json`
+   (Schlüssel-ID `C7DA13BE3DB22E19`). Ohne die Werte bricht der Workflow ab.
 
 Je Release: Actions → Fork release → Run workflow mit Fork-Nummer N, vor der Freigabe
 den Commit des Laufs prüfen, dann den Entwurf unter Releases ansehen und selbst
@@ -77,7 +78,7 @@ Ein passendes Release hat:
 `fork-release.yml` legt dazu `latest.json` für Windows ins selbe Release. Adresse für den
 Windows-Updater:
 `https://github.com/kuddl1337/termoso/releases/latest/download/latest.json`.
-Die Signatur enthält die Version, beim Einschalten `requireSignedVersion` setzen.
+Die Signatur enthält die Version, `requireSignedVersion` ist gesetzt.
 
 ## Stand
 
@@ -142,11 +143,8 @@ Bewertung der Meldungen vom 26.12.2026 (Alerts 1–15):
 
 ## Offen
 
-- Updater einschalten: eigene Adresse und eigenen öffentlichen Schlüssel eintragen
-  (`tauri.conf.json`, `update.rs`, `UpdatesCard.tsx`), dann `UPDATES_ENABLED = true`.
-  Bis dahin steht in `tauri.conf.json` noch der öffentliche Schlüssel des Originals.
-- Android-Updater einschalten: eigener Signaturschlüssel und erstes signiertes Release,
-  dann `UPDATES_ENABLED = true` in `update/UpdatePolicy.kt`. Debug-Builds prüfen nie.
+- Erstes signiertes Release (Workflow „Fork release“, Freigabe durch den Besitzer). Bis
+  dahin findet die Update-Suche nichts.
 - Web-Oberfläche und E-Mails des Servers verlinken noch auf das Original.
 - Anmelden: `http://` funktioniert im LAN. `https://` nur mit öffentlich vertrautem
   Zertifikat, selbst signierte oder private CAs lehnen die Apps ab.
