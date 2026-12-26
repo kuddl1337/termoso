@@ -153,7 +153,7 @@ Bewertung der Meldungen vom 26.12.2026 (Alerts 1–15):
 - Neben dem Original: `ssh://`-Links öffnet die zuletzt installierte App, und den
   SSH-Agent (`termoso-ssh-agent`) kann nur eine der beiden gleichzeitig anbieten.
 - Eigene Signaturschlüssel (Android, Updater) erzeugt und sichert der Besitzer selbst.
-- `cargo deny` meldet noch `curve25519-dalek` 4.1.3 (RUSTSEC-2026-0620, nur bei
-  Nightly-Builds mit AVX-512 betroffen; wir bauen mit Stable) und `chrono` als nicht
-  mehr gepflegt (RUSTSEC-2026-0543). Beides braucht Änderungen im Original oder einen
-  Eintrag in `deny.toml`.
+- `deny.toml` nimmt zwei bekannte Meldungen als geprüfte Ausnahmen aus (Freigabe
+  26.12.2026): `curve25519-dalek` 4.1.3 (RUSTSEC-2026-0620, nur Nightly-Builds mit
+  AVX-512; wir bauen mit Stable) und `chrono` (RUSTSEC-2026-0543, nur nicht mehr
+  gepflegt). Beide Einträge entfernen, sobald das Original sie behebt.
