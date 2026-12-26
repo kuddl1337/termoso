@@ -51,9 +51,10 @@ Einmalig:
    (SHA-256 des Zertifikats) und `plugins.updater.pubkey` in `tauri.conf.json`
    (Schlüssel-ID `C7DA13BE3DB22E19`). Ohne die Werte bricht der Workflow ab.
 
-Je Release: Actions → Fork release → Run workflow mit Fork-Nummer N, vor der Freigabe
-den Commit des Laufs prüfen, dann den Entwurf unter Releases ansehen und selbst
-veröffentlichen (als „latest“, nicht als Pre-release).
+Je Release: Actions → Fork release → Run workflow mit Fork-Nummer N (den Start darf
+Claude übernehmen). Die Freigabe der Umgebung `release` klickt der Besitzer, vorher den
+Commit des Laufs prüfen. Claude prüft den Entwurf, „Publish release“ klickt der Besitzer
+(als „latest“, nicht als Pre-release): Claudes GitHub-Zugang darf keine Releases ändern.
 
 Version `X.Y.Z-fork.N`, Tag `vX.Y.Z-fork.N`. **Jedes** Release bekommt eine Nummer N ≥ 1,
 denn nach SemVer ist `X.Y.Z-fork.N` älter als `X.Y.Z`. Die Nummer wird je
@@ -82,7 +83,8 @@ Die Signatur enthält die Version, `requireSignedVersion` ist gesetzt.
 
 ## Stand
 
-Schritt 1 (Test-Build) ohne eigene Signatur und ohne Veröffentlichung.
+Erstes signiertes Release `v0.12.1-fork.1` am 2026-12-26 veröffentlicht (Commit `d69df4b`):
+Windows x64, Android arm64, Server amd64 und `latest.json`. Beide Updater sind eingeschaltet.
 
 ## Sync-Server
 
@@ -143,8 +145,8 @@ Bewertung der Meldungen vom 26.12.2026 (Alerts 1–15):
 
 ## Offen
 
-- Erstes signiertes Release (Workflow „Fork release“, Freigabe durch den Besitzer). Bis
-  dahin findet die Update-Suche nichts.
+- Updater unter echten Bedingungen testen: mit dem nächsten Release auf Windows und
+  Android von `0.12.1-fork.1` aus aktualisieren.
 - Web-Oberfläche und E-Mails des Servers verlinken noch auf das Original.
 - Anmelden: `http://` funktioniert im LAN. `https://` nur mit öffentlich vertrautem
   Zertifikat, selbst signierte oder private CAs lehnen die Apps ab.
