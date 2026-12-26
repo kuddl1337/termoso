@@ -28,6 +28,7 @@ Windows- und Android-Geräte. Der Sync-Server läuft auf einer Synology, nur im 
 | 2026-12-25 | Android App Links zeigen auf den Platzhalter `termoso.invalid` (im LAN nicht nutzbar). |
 | 2026-12-26 | Android zeigt ohne eigene Auswahl den persönlichen Tresor (wie der Desktop) statt des lokalen, sonst wirkten Hosts anderer Geräte nach der Anmeldung verschwunden. CI führt dafür die Android-Unit-Tests aus. Sync Windows ↔ Android ist damit bestätigt (Tresor von Hand gewählt). |
 | 2026-12-26 | Android: Updater in der App statt Obtainium (noch abgeschaltet). `versionCode` = `MMmmpp` × 100 + Fork-Nummer (`-Ptermoso.forkBuild`). |
+| 2026-12-26 | Eigenes Logo (Entwurf „Prompt“) für Windows und Android statt des Termoso-Zeichens. |
 
 ## Android-Updater
 

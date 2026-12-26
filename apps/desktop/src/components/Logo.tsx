@@ -5,13 +5,20 @@ export function LogoMark({ size = 32 }: { size?: number }) {
   return (
     <Box
       component="svg"
-      viewBox="0 0 64 64"
+      viewBox="18 18 72 72"
       sx={{ width: size, height: size, flexShrink: 0 }}
       aria-hidden
     >
-      <rect width="64" height="64" rx="14" fill="#12151F" />
-      <path d="M16 20h32v8H36v20h-8V28H16z" fill="#2BB884" />
-      <rect x="42" y="40" width="8" height="8" rx="2" fill="#5AA9E6" />
+      <rect x="18" y="18" width="72" height="72" rx="16" fill="#1C1B1F" />
+      <path
+        d="M34 37L53 54L34 71"
+        fill="none"
+        stroke="#FFB454"
+        strokeWidth="9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <rect x="59" y="66" width="20" height="9" rx="4.5" fill="#F4F1EA" />
     </Box>
   );
 }

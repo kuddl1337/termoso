@@ -1,15 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Termoso mark shared with the desktop/web clients (favicon.svg 64-unit grid mapped onto the
-     72dp visible area of the adaptive icon: x' = 18 + 1.125x). -->
+<!-- Fork mark, same 108-unit grid as desktop public/favicon.svg. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:fillColor="#2BB884"
-        android:pathData="M36,40.5 h36 v9 H58.5 v22.5 h-9 V49.5 H36 z" />
+        android:pathData="M34,37 L53,54 L34,71"
+        android:strokeColor="#FFB454"
+        android:strokeWidth="9"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
     <path
-        android:fillColor="#5AA9E6"
-        android:pathData="M67.5,63 h4.5 a2.25,2.25 0 0 1 2.25,2.25 v4.5 a2.25,2.25 0 0 1 -2.25,2.25 h-4.5 a2.25,2.25 0 0 1 -2.25,-2.25 v-4.5 a2.25,2.25 0 0 1 2.25,-2.25 z" />
+        android:fillColor="#F4F1EA"
+        android:pathData="M63.5,66 h11 a4.5,4.5 0 0 1 0,9 h-11 a4.5,4.5 0 0 1 0,-9 z" />
 </vector>
