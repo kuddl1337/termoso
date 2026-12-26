@@ -211,8 +211,10 @@ jobs:
         with:
           node-version: 22
       - run: npm audit --audit-level=moderate
+        if: ${{ !cancelled() }}
         working-directory: web
       - run: npm audit --audit-level=moderate
+        if: ${{ !cancelled() }}
         working-directory: apps/desktop
 
   # Untrusted-input parsers (SAML, WebDAV, terminal, key import, deep links)

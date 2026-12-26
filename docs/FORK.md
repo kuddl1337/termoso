@@ -45,6 +45,15 @@ Actions → Lauf des Pull Requests → Artifacts:
 | `termoso-android-debug` | CI | Wegwerf-Schlüssel pro Lauf: vor jedem Update deinstallieren. |
 | `termoso-server-amd64` | Fork build | `docker load -i termoso-server-amd64.tar` |
 
+## Sicherheitsmeldungen
+
+- Dependabot (`.github/dependabot.yml`): Sicherheitskorrekturen sofort, normale
+  Updates monatlich und erst ab 7 Tagen Alter.
+- Voraussetzung in den Repo-Einstellungen: Dependency graph, Dependabot alerts,
+  security updates und (bei Forks extra) version updates.
+- Nicht abgedeckt: Schwachstellen in den Basis-Images selbst. Updates im Original
+  `termoso/termoso` meldet Dependabot nicht.
+
 ## Offen
 
 - Updater einschalten: eigene Adresse und eigenen öffentlichen Schlüssel eintragen
