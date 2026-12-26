@@ -187,6 +187,11 @@ jobs:
         working-directory: apps/android
         env:
           ANDROID_NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/27.2.12479018
+      # Fork: the in-app updater's checks.
+      - run: ./gradlew --no-daemon -Ptermoso.abis=arm64-v8a :app:testDebugUnitTest --tests 'com.termoso.android.update.*'
+        working-directory: apps/android
+        env:
+          ANDROID_NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/27.2.12479018
       - uses: actions/upload-artifact@v7
         with:
           name: termoso-android-debug

@@ -448,6 +448,10 @@ fun SettingsScreen(
                     leading = { IconTile(Icons.Filled.Info) },
                 )
                 RowDivider()
+                if (updatesEnabled) {
+                    UpdateRow()
+                    RowDivider()
+                }
                 ChevronRow(
                     title = stringResource(R.string.privacy),
                     subtitle = stringResource(R.string.no_telemetry_no_analytics_no_accounts_required),

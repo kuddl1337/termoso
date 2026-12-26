@@ -7,7 +7,8 @@ Windows- und Android-Geräte. Der Sync-Server läuft auf einer Synology, nur im 
 
 - Nur Server (amd64), Windows x64 und Android arm64. Kein iOS, macOS, Linux-Desktop.
 - Nah am Original bleiben.
-- Updates später: Android über Obtainium, Windows über den Updater mit eigener Adresse.
+- Updates über GitHub-Releases dieses Forks: Android über den Updater in der App,
+  Windows über den vorhandenen Updater mit eigener Adresse.
 
 ## Entscheidungen
 
@@ -25,6 +26,22 @@ Windows- und Android-Geräte. Der Sync-Server läuft auf einer Synology, nur im 
 | 2026-12-25 | Updater abgeschaltet (`UPDATES_ENABLED` in `update.rs`), Adresse ist ein Platzhalter. Signaturprüfung unverändert. |
 | 2026-12-25 | Windows-App mit eigener Kennung (vom Besitzer gewählt): `tauri.windows.conf.json` (Name „Termoso Fork“), eigener Profilordner und Schlüsselbund-Eintrag `termoso-fork`. Daten des Originals werden nicht übernommen. |
 | 2026-12-25 | Android App Links zeigen auf den Platzhalter `termoso.invalid` (im LAN nicht nutzbar). |
+| 2026-12-26 | Android: Updater in der App statt Obtainium (noch abgeschaltet). `versionCode` = `MMmmpp` × 100 + Fork-Nummer (`-Ptermoso.forkBuild`). |
+
+## Android-Updater
+
+Code in `apps/android/app/src/main/kotlin/com/termoso/android/update/`. Er fragt das neueste
+Release (keine Entwürfe oder Vorabversionen) dieses Forks ab, nur auf Knopfdruck unter
+Einstellungen. Vor dem Installieren prüft er SHA-256 (von GitHub), Paketname, höheren
+`versionCode` und gleiches Signaturzertifikat; installiert wird über den Android-Dialog.
+
+Ein passendes Release hat:
+
+- Tag `vX.Y.Z` oder `vX.Y.Z-fork.N` (N = `termoso.forkBuild`),
+- eine APK mit Namen `termoso-<Version>-arm64-v8a.apk`, signiert mit dem eigenen Schlüssel.
+
+Das neueste Release muss später auch `latest.json` für Windows enthalten. Tauri hält
+`X.Y.Z-fork.N` für älter als `X.Y.Z`: beim Einschalten des Windows-Updaters klären.
 
 ## Stand
 
@@ -50,6 +67,8 @@ Actions → Lauf des Pull Requests → Artifacts:
 - Updater einschalten: eigene Adresse und eigenen öffentlichen Schlüssel eintragen
   (`tauri.conf.json`, `update.rs`, `UpdatesCard.tsx`), dann `UPDATES_ENABLED = true`.
   Bis dahin steht in `tauri.conf.json` noch der öffentliche Schlüssel des Originals.
+- Android-Updater einschalten: eigener Signaturschlüssel und erstes signiertes Release,
+  dann `UPDATES_ENABLED = true` in `update/UpdatePolicy.kt`. Debug-Builds prüfen nie.
 - Web-Oberfläche und E-Mails des Servers verlinken noch auf das Original.
 - Anmelden: `http://` funktioniert im LAN. `https://` nur mit öffentlich vertrautem
   Zertifikat, selbst signierte oder private CAs lehnen die Apps ab.
