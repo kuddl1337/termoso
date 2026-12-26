@@ -35,6 +35,28 @@ Schritt 1 (Test-Build) ohne eigene Signatur und ohne Veröffentlichung.
 Anleitung: [SYNOLOGY.md](SYNOLOGY.md). Die Apps akzeptieren `http://` und `https://`;
 HTTPS nur mit öffentlich vertrautem Zertifikat (`webpki-roots`, keine eigene CA).
 
+Stand 2026-12-26: läuft auf der Synology DS923+. `api`, PostgreSQL, Redis und RustFS
+sind healthy, `/readyz` meldet `ready`, Version 0.12.1, Image aus dem Fork-Build von
+Commit `72fa53e`. HTTPS mit Let's-Encrypt-Zertifikat, erreichbar nur im Heimnetz und
+per VPN, `TERMOSO_TRUST_PROXY=true`. RustFS 1.0.0 läuft auf dem DSM-Kernel 4.4.
+
+Abweichungen von `deploy/synology/` und der Anleitung (die Vorlage bleibt unverändert):
+
+- Deployment über Dockhand statt Container Manager.
+- Traefik statt DSM-Reverse-Proxy.
+- Keine Host-Ports, `NAS_IP` entfällt. `api` und `rustfs` haben feste Adressen in einem
+  externen macvlan-Netz, Direktzugriff ist per Firewall gesperrt.
+
+Offen am Server:
+
+- Windows- und Android-App verbinden und den Sync testen, auch über VPN.
+- Datenbanksicherung: die benannten Volumes erfasst Hyper Backup nicht. Die
+  `pg_dump`-Zeilen für die vorhandene Dump-Aufgabe liegen vor, sind aber noch nicht
+  eingetragen.
+- Sitzungsprotokolle (Volume `termoso_rustfs`) sind ungesichert.
+- Update: neues Image mit `docker load` importieren und in Dockhand neu deployen.
+  Server und Apps sollten aus demselben Stand stammen.
+
 ## Test-Artefakte
 
 Actions → Lauf des Pull Requests → Artifacts:
