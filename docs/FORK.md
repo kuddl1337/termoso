@@ -32,8 +32,9 @@ Windows- und Android-Geräte. Der Sync-Server läuft auf einer Synology, nur im 
 ## Android-Updater
 
 Code in `apps/android/app/src/main/kotlin/com/termoso/android/update/`. Er fragt das neueste
-Release (keine Entwürfe oder Vorabversionen) dieses Forks ab, nur auf Knopfdruck unter
-Einstellungen. Vor dem Installieren prüft er SHA-256 (von GitHub), Paketname, höheren
+Release (keine Entwürfe oder Vorabversionen) dieses Forks ab: auf Knopfdruck unter
+Einstellungen und beim App-Start (Schalter, standardmäßig an, höchstens einmal am Tag,
+Fehler bleiben still). Geladen wird erst nach Antippen im Dialog. Vor dem Installieren prüft er SHA-256 (von GitHub), Paketname, höheren
 `versionCode` und gleiches Signaturzertifikat; installiert wird über den Android-Dialog.
 
 Ein passendes Release hat:

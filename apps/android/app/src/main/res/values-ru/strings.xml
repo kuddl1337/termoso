@@ -1827,4 +1827,6 @@
     <string name="update_error_package">Загруженный файл — не это приложение или не новая версия.</string>
     <string name="update_error_signature">Загруженный файл подписан другим ключом.</string>
     <string name="update_error_installer">Не удалось открыть установщик системы.</string>
+    <string name="update_check_on_start">Проверять при запуске</string>
+    <string name="update_check_on_start_summary">Не чаще раза в день. Без вашего согласия ничего не загружается.</string>
 </resources>
