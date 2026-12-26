@@ -185,7 +185,7 @@ function SearchToggle({
           fontWeight: 600,
           fontFamily: monoFontFamily,
           color: on ? "primary.main" : "text.secondary",
-          bgcolor: on ? "rgba(43,184,132,0.18)" : "transparent",
+          bgcolor: on ? "rgba(21,208,13,0.18)" : "transparent",
         }}
       >
         {children}
