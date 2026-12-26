@@ -124,11 +124,11 @@ Actions → Lauf des Pull Requests → Artifacts:
 
 ## Sicherheitsmeldungen
 
-- Dependabot (`.github/dependabot.yml`): Sicherheitskorrekturen sofort, normale
-  Updates monatlich und erst ab 7 Tagen Alter.
+- Dependabot (`.github/dependabot.yml`): nur Sicherheitskorrekturen. Normale
+  Updates sind abgeschaltet und kommen mit dem Original (26.12.2026).
 - Voraussetzung in den Repo-Einstellungen: Dependency graph, Dependabot alerts,
   security updates und (bei Forks extra) version updates.
-- Montag und Donnerstag prüft Claude Meldungen und Dependabot-PRs und startet den
+- Montags prüft Claude Meldungen und Dependabot-PRs und startet den
   Workflow „Upstream check“ für Neues im Original. Gemeldet werden nur neue Funde.
 - Dependabot-PRs darf Claude nach Prüfung und grüner CI mergen (Freigabe 26.12.2026).
 - Nicht abgedeckt: Schwachstellen in den Basis-Images selbst. Updates im Original
