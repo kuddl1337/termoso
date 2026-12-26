@@ -47,12 +47,11 @@ Abweichungen von `deploy/synology/` und der Anleitung (die Vorlage bleibt unver�
 - Keine Host-Ports, `NAS_IP` entf채llt. `api` und `rustfs` haben feste Adressen in einem
   externen macvlan-Netz, Direktzugriff ist per Firewall gesperrt.
 
+Gepr체ft (laut Besitzer, 2026-12-26): Windows- und Android-App sind verbunden, der Sync
+funktioniert, auch 체ber WireGuard. Die `pg_dump`-Sicherung ist eingerichtet.
+
 Offen am Server:
 
-- Windows- und Android-App verbinden und den Sync testen, auch 체ber VPN.
-- Datenbanksicherung: die benannten Volumes erfasst Hyper Backup nicht. Die
-  `pg_dump`-Zeilen f체r die vorhandene Dump-Aufgabe liegen vor, sind aber noch nicht
-  eingetragen.
 - Sitzungsprotokolle (Volume `termoso_rustfs`) sind ungesichert.
 - Update: neues Image mit `docker load` importieren und in Dockhand neu deployen.
   Server und Apps sollten aus demselben Stand stammen.
