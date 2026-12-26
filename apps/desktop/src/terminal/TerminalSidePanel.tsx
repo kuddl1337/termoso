@@ -120,8 +120,8 @@ export function TerminalSidePanel({ tab }: { tab: TerminalTab }) {
                     height: 32,
                     borderRadius: 1.5,
                     color: active ? "primary.main" : "text.secondary",
-                    bgcolor: active ? "rgba(43,184,132,0.18)" : "transparent",
-                    "&:hover": { bgcolor: active ? "rgba(43,184,132,0.26)" : "surface.highest" },
+                    bgcolor: active ? "rgba(21,208,13,0.18)" : "transparent",
+                    "&:hover": { bgcolor: active ? "rgba(21,208,13,0.26)" : "surface.highest" },
                     "& svg": { fontSize: 18 },
                   }}
                 >

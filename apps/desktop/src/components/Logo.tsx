@@ -9,16 +9,23 @@ export function LogoMark({ size = 32 }: { size?: number }) {
       sx={{ width: size, height: size, flexShrink: 0 }}
       aria-hidden
     >
-      <rect x="18" y="18" width="72" height="72" rx="16" fill="#1C1B1F" />
+      <rect x="18" y="18" width="72" height="72" rx="16" fill="#020F01" />
       <path
-        d="M34 37L53 54L34 71"
+        d="M31 31H77V45H61V80H47V45H31Z"
+        fill="#0E5A09"
+        stroke="#0E5A09"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M34 40L52 55L34 70"
         fill="none"
-        stroke="#FFB454"
+        stroke="#15D00D"
         strokeWidth="9"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <rect x="59" y="66" width="20" height="9" rx="4.5" fill="#F4F1EA" />
+      <rect x="56" y="65" width="21" height="9" rx="4.5" fill="#CFF5CA" />
     </Box>
   );
 }

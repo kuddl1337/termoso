@@ -54,12 +54,12 @@ export const TERMOSO_LIGHT = "termoso-light";
 export const AUTO_THEME = "auto";
 
 // prettier-ignore
-const termosoDark = t(TERMOSO_DARK, "Termoso Dark", appDark.lowest, appDark.text, emerald.main, "#2BB88452", [
+const termosoDark = t(TERMOSO_DARK, "Termoso Dark", appDark.lowest, appDark.text, emerald.main, "#15D00D52", [
   "#1A1E2B", "#F25E61", "#2BB884", "#F2C94C", "#5AA9E6", "#C58AF9", "#4FD1C5", "#C9CDDA",
   "#5A6076", "#FF8285", "#5FD0A4", "#FFDB7A", "#8CC5F0", "#DBB3FF", "#84E7DD", "#F2F4FA",
 ]);
 // prettier-ignore
-const termosoLight = t(TERMOSO_LIGHT, "Termoso Light", appLight.high, appLight.text, emerald.dark, "#1F8F6647", [
+const termosoLight = t(TERMOSO_LIGHT, "Termoso Light", appLight.high, appLight.text, emerald.dark, "#0C7F0747", [
   "#171B26", "#C93B3E", "#1F8F66", "#B08A12", "#2C6B9C", "#8A4FCF", "#1C8C82", "#9AA3B2",
   "#5F6B7C", "#F25E61", "#2BB884", "#D6A81C", "#3D86BF", "#A66BE8", "#28A89C", "#CBD2DC",
 ]);

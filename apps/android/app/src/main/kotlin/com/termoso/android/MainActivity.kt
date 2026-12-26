@@ -167,7 +167,7 @@ internal fun sharedUris(intent: Intent): List<Uri> {
 private fun App(container: AppContainer) {
     val vault by container.vault.collectAsStateWithLifecycle()
     var theme by rememberSaveable { mutableStateOf("system") }
-    var dynamic by rememberSaveable { mutableStateOf(true) }
+    var dynamic by rememberSaveable { mutableStateOf(false) }
     val openSettings = (vault as? VaultState.Open)
         ?.repo?.settings?.collectAsStateWithLifecycle()?.value
     LaunchedEffect(openSettings?.appTheme, openSettings?.dynamicColor) {

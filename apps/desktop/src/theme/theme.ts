@@ -19,9 +19,9 @@ declare module "@mui/material/Button" {
 }
 
 export const emerald = {
-  main: "#2BB884",
-  dark: "#1F8F66",
-  light: "#5FD0A4",
+  main: "#15D00D",
+  dark: "#0C7F07",
+  light: "#5CF055",
 };
 
 export const sky = {
@@ -32,14 +32,14 @@ export const sky = {
 
 /** Four stacked layers, lowest → highest. Cards never draw borders; they sit one layer up. */
 export const dark = {
-  lowest: "#141826",
-  base: "#1C2032",
-  high: "#262B3F",
-  highest: "#30364C",
-  strong: "#3E4459",
-  disabled: "#5A5E73",
-  secondary: "#8D91A5",
-  text: "#F1F3F8",
+  lowest: "#020F01",
+  base: "#061606",
+  high: "#0C200B",
+  highest: "#132D11",
+  strong: "#1E401B",
+  disabled: "#46663F",
+  secondary: "#7DAE76",
+  text: "#CFF5CA",
 };
 
 export const light = {
@@ -53,7 +53,7 @@ export const light = {
   text: "#171B26",
 };
 
-const grey = "#8D91A5";
+const grey = "#6FB568";
 
 const fontFamily = [
   "'Inter Variable'",
@@ -96,7 +96,7 @@ export const theme = createTheme({
           main: emerald.main,
           dark: emerald.dark,
           light: emerald.light,
-          contrastText: "#FFFFFF",
+          contrastText: "#021002",
         },
         secondary: {
           main: sky.main,
@@ -106,7 +106,7 @@ export const theme = createTheme({
         },
         error: { main: "#F25E61", contrastText: "#FFFFFF" },
         warning: { main: "#F8AA4B", contrastText: "#FFFFFF" },
-        success: { main: emerald.main, contrastText: "#FFFFFF" },
+        success: { main: emerald.main, contrastText: "#021002" },
         info: { main: sky.main, contrastText: "#FFFFFF" },
         background: { default: dark.lowest, paper: dark.base },
         surface: {
@@ -140,7 +140,7 @@ export const theme = createTheme({
         mode: "light",
         primary: {
           main: emerald.dark,
-          dark: "#166B4C",
+          dark: "#096005",
           light: emerald.main,
           contrastText: "#FFFFFF",
         },

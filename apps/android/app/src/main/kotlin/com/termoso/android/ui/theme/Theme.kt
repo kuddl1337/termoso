@@ -17,12 +17,12 @@ import androidx.core.view.WindowCompat
 
 private val DarkScheme = darkColorScheme(
     primary = Emerald,
-    onPrimary = Color.White,
+    onPrimary = Color(0xFF021002),
     primaryContainer = EmeraldDark,
     onPrimaryContainer = Color.White,
     secondary = Sky,
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFF1E4A3C),
+    secondaryContainer = Color(0xFF14420F),
     onSecondaryContainer = EmeraldLight,
     tertiary = Sky,
     background = DarkLayers.base,
@@ -49,8 +49,8 @@ private val LightScheme = lightColorScheme(
     onPrimaryContainer = LightLayers.text,
     secondary = Sky,
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFCFF0E3),
-    onSecondaryContainer = Color(0xFF0F5C42),
+    secondaryContainer = Color(0xFFD3F3D0),
+    onSecondaryContainer = Color(0xFF0A5A06),
     tertiary = Sky,
     background = LightLayers.base,
     onBackground = LightLayers.text,
@@ -75,13 +75,13 @@ val supportsDynamicColor: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION
 /**
  * `appTheme` is `system` / `dark` / `light` — same values as
  * `MobileSettings.appTheme`. With [dynamicColor] the palette follows the
- * wallpaper on Android 12+; older devices and the setting off use the fixed
- * emerald scheme.
+ * wallpaper on Android 12+; older devices and the setting off (the default in
+ * this fork) use the fixed Hacker Green scheme.
  */
 @Composable
 fun TermosoTheme(
     appTheme: String = "system",
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val dark = when (appTheme) {
