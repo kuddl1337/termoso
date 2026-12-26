@@ -1773,4 +1773,20 @@
     <string name="local_copies_settings_summary">Encrypted offline copies of remote files</string>
     <string name="clear_local_copies">Clear local copies?</string>
     <string name="clear_local_copies_text">Removes all offline copies of remote files from this device (%1$s). Hosts keep their settings.</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_check_summary">Downloads from the GitHub releases of this fork</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_none">This is the latest version.</string>
+    <string name="update_available">Version %1$s is available</string>
+    <string name="update_install">Download and install</string>
+    <string name="update_downloading">Downloading… %1$d %%</string>
+    <string name="update_allow_sources">Allow this app to install updates, then tap Install again.</string>
+    <string name="update_open_settings">Open settings</string>
+    <string name="update_install_now">Install</string>
+    <string name="update_error_network">Could not reach GitHub.</string>
+    <string name="update_error_release">The release data is not valid.</string>
+    <string name="update_error_checksum">The download does not match its checksum.</string>
+    <string name="update_error_package">The download is not this app or not a newer version.</string>
+    <string name="update_error_signature">The download is signed with a different key.</string>
+    <string name="update_error_installer">The system installer could not be opened.</string>
 </resources>

@@ -1811,4 +1811,20 @@
     <string name="local_copies_settings_summary">Зашифрованные офлайн-копии удалённых файлов</string>
     <string name="clear_local_copies">Очистить локальные копии?</string>
     <string name="clear_local_copies_text">Удаляет все офлайн-копии удалённых файлов с этого устройства (%1$s). Настройки хостов сохраняются.</string>
+    <string name="update_check">Проверить обновления</string>
+    <string name="update_check_summary">Загрузка из релизов этого форка на GitHub</string>
+    <string name="update_checking">Проверка…</string>
+    <string name="update_none">Установлена последняя версия.</string>
+    <string name="update_available">Доступна версия %1$s</string>
+    <string name="update_install">Скачать и установить</string>
+    <string name="update_downloading">Загрузка… %1$d %%</string>
+    <string name="update_allow_sources">Разрешите приложению устанавливать обновления и нажмите «Установить» ещё раз.</string>
+    <string name="update_open_settings">Открыть настройки</string>
+    <string name="update_install_now">Установить</string>
+    <string name="update_error_network">Не удалось связаться с GitHub.</string>
+    <string name="update_error_release">Некорректные данные релиза.</string>
+    <string name="update_error_checksum">Контрольная сумма загрузки не совпадает.</string>
+    <string name="update_error_package">Загруженный файл — не это приложение или не новая версия.</string>
+    <string name="update_error_signature">Загруженный файл подписан другим ключом.</string>
+    <string name="update_error_installer">Не удалось открыть установщик системы.</string>
 </resources>

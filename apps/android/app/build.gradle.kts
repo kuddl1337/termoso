@@ -21,6 +21,11 @@ fun versionCodeOf(v: String): Int {
     return major * 10_000 + minor * 100 + patch
 }
 
+// Fork releases between two upstream versions: `-Ptermoso.forkBuild=2` gives version
+// `X.Y.Z-fork.2` with a higher versionCode, so the in-app updater can install it.
+val forkBuild: Int = (findProperty("termoso.forkBuild") as String?)?.toInt() ?: 0
+require(forkBuild in 0..99) { "termoso.forkBuild must be 0..99" }
+
 // Release signing comes from the environment only (CI secrets or a developer shell);
 // nothing is read from the tree, so a checkout never contains key material.
 val releaseKeystore: File? = System.getenv("TERMOSO_ANDROID_KEYSTORE")?.let(::File)?.takeIf { it.isFile }
@@ -40,8 +45,9 @@ android {
         applicationId = "com.termoso.android"
         minSdk = 26
         targetSdk = 36
-        versionCode = versionCodeOf(workspaceVersion)
-        versionName = workspaceVersion
+        // Same rule as `versionCodeOfTag` in update/UpdatePolicy.kt.
+        versionCode = versionCodeOf(workspaceVersion) * 100 + forkBuild
+        versionName = if (forkBuild > 0) "$workspaceVersion-fork.$forkBuild" else workspaceVersion
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
         // Only ship the ABIs we build Rust for (JNA's AAR carries mips/armeabi too).
