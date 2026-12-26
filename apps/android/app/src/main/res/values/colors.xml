@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="window_background">#F7F9FB</color>
-    <color name="ic_launcher_background">#12151F</color>
+    <color name="ic_launcher_background">#1C1B1F</color>
     <color name="shortcut_glyph">#2BB884</color>
 </resources>

@@ -25,6 +25,7 @@ Windows- und Android-Geräte. Der Sync-Server läuft auf einer Synology, nur im 
 | 2026-12-25 | Updater abgeschaltet (`UPDATES_ENABLED` in `update.rs`), Adresse ist ein Platzhalter. Signaturprüfung unverändert. |
 | 2026-12-25 | Windows-App mit eigener Kennung (vom Besitzer gewählt): `tauri.windows.conf.json` (Name „Termoso Fork“), eigener Profilordner und Schlüsselbund-Eintrag `termoso-fork`. Daten des Originals werden nicht übernommen. |
 | 2026-12-25 | Android App Links zeigen auf den Platzhalter `termoso.invalid` (im LAN nicht nutzbar). |
+| 2026-12-26 | Eigenes Logo (Entwurf „Prompt“) für Windows und Android statt des Termoso-Zeichens. |
 
 ## Stand
 
