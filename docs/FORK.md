@@ -84,6 +84,27 @@ Actions → Lauf des Pull Requests → Artifacts:
 | `termoso-android-debug` | CI | Wegwerf-Schlüssel pro Lauf: vor jedem Update deinstallieren. |
 | `termoso-server-amd64` | Fork build | `docker load -i termoso-server-amd64.tar` |
 
+## Sicherheitsmeldungen
+
+- Dependabot (`.github/dependabot.yml`): Sicherheitskorrekturen sofort, normale
+  Updates monatlich und erst ab 7 Tagen Alter.
+- Voraussetzung in den Repo-Einstellungen: Dependency graph, Dependabot alerts,
+  security updates und (bei Forks extra) version updates.
+- Montag und Donnerstag prüft Claude Meldungen und Dependabot-PRs und startet den
+  Workflow „Upstream check“ für Neues im Original. Gemeldet werden nur neue Funde.
+- Dependabot-PRs darf Claude nach Prüfung und grüner CI mergen (Freigabe 26.12.2026).
+- Nicht abgedeckt: Schwachstellen in den Basis-Images selbst. Updates im Original
+  `termoso/termoso` meldet Dependabot nicht (dafür der Check oben).
+
+Bewertung der Meldungen vom 26.12.2026 (Alerts 1–15):
+
+- `bcprov`, `bcpkix`, `jose4j`, `jdom2`, `commons-lang3`, `httpclient`: nur auf dem
+  Build-Classpath des Android-Gradle-Plugins, nicht in der APK.
+- `glib`: nur Linux-Desktop, wird nicht gebaut. `russh` 0.65.0: nur `fuzz/`.
+- `rsa`: Server (0.9.10, über `openidconnect`; private Operationen laufen laut
+  `deny.toml` in AWS-LC) und Apps (0.10.0-rc.18, fest von `russh` 0.65 verlangt).
+  Behebung erst mit neuerem `russh`/`openidconnect`, abwarten auf das Original.
+
 ## Offen
 
 - Updater einschalten: eigene Adresse und eigenen öffentlichen Schlüssel eintragen
