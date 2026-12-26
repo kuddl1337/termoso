@@ -1,0 +1,24 @@
+# Fork: lists what is new in the original repository. Started by hand (or by the
+# security check); reads public data only and changes nothing.
+name: Upstream check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  list:
+    name: new commits and tags in termoso/termoso
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: |
+          git fetch --quiet --tags https://github.com/termoso/termoso main
+          echo "== latest tags"
+          git tag --sort=-v:refname | head -5
+          echo "== commits not in the fork"
+          git log --no-merges --date=short --format='%h %ad %s' HEAD..FETCH_HEAD | head -100
