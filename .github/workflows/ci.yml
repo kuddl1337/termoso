@@ -159,7 +159,7 @@ jobs:
       - run: npm run build
 
   android:
-    name: android (cargo-ndk + gradle assembleDebug + lint)
+    name: android (cargo-ndk + gradle assembleDebug + unit tests + lint)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -183,7 +183,7 @@ jobs:
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
       # Rust for one ABI is enough to compile, lint and generate the bindings.
-      - run: ./gradlew --no-daemon -Ptermoso.abis=arm64-v8a :app:assembleDebug :app:lint
+      - run: ./gradlew --no-daemon -Ptermoso.abis=arm64-v8a :app:assembleDebug :app:testDebugUnitTest :app:lint
         working-directory: apps/android
         env:
           ANDROID_NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/27.2.12479018
