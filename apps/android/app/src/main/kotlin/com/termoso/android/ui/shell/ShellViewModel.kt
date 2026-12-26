@@ -59,7 +59,9 @@ class ShellViewModel(
             if (hide) list.filter { it.kind != VaultKind.PERSONAL } else list
         }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    private val _selectedVaultId = MutableStateFlow(repo.settings.value.selectedVaultId)
+    /** The vault the user picked themselves; null until they use the vault switcher. */
+    private var pickedVaultId = repo.settings.value.selectedVaultId
+    private val _selectedVaultId = MutableStateFlow(pickedVaultId)
     val selectedVaultId: StateFlow<String?> = _selectedVaultId.asStateFlow()
 
     private val _notice = MutableStateFlow<String?>(null)
@@ -69,23 +71,29 @@ class ShellViewModel(
         viewModelScope.launch {
             repo.revision.collect { reload() }
         }
+        viewModelScope.launch {
+            hidePersonalVaults.collect { updateSelection() }
+        }
     }
 
-    /**
-     * Refresh the vault list. The selection only moves when the list is
-     * known and the vault is really gone (left the team, signed out); a
-     * failed read keeps whatever the user had picked.
-     */
+    /** Refresh the vault list; a failed read keeps the current selection. */
     private suspend fun reload() {
         val list = runCatching { repo.read { vaults() } }.getOrNull() ?: return
         _vaults.value = list
-        if (list.isNotEmpty() && list.none { it.id == _selectedVaultId.value }) {
-            _selectedVaultId.value = list.first().id
+        updateSelection()
+    }
+
+    private fun updateSelection() {
+        val hide = hidePersonalVaults.value
+        val offered = _vaults.value.filterNot { hide && it.kind == VaultKind.PERSONAL }
+        if (offered.isNotEmpty()) {
+            _selectedVaultId.value = vaultToShow(offered, pickedVaultId)
         }
     }
 
     fun selectVault(id: String) {
-        if (_selectedVaultId.value == id) return
+        if (pickedVaultId == id && _selectedVaultId.value == id) return
+        pickedVaultId = id
         _selectedVaultId.value = id
         viewModelScope.launch {
             runCatching { repo.updateSettings { it.copy(selectedVaultId = id) } }
