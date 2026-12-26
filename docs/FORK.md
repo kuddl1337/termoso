@@ -25,6 +25,7 @@ Windows- und Android-Geräte. Der Sync-Server läuft auf einer Synology, nur im 
 | 2026-12-25 | Updater abgeschaltet (`UPDATES_ENABLED` in `update.rs`), Adresse ist ein Platzhalter. Signaturprüfung unverändert. |
 | 2026-12-25 | Windows-App mit eigener Kennung (vom Besitzer gewählt): `tauri.windows.conf.json` (Name „Termoso Fork“), eigener Profilordner und Schlüsselbund-Eintrag `termoso-fork`. Daten des Originals werden nicht übernommen. |
 | 2026-12-25 | Android App Links zeigen auf den Platzhalter `termoso.invalid` (im LAN nicht nutzbar). |
+| 2026-12-26 | Android zeigt ohne eigene Auswahl den persönlichen Tresor (wie der Desktop) statt des lokalen, sonst wirkten Hosts anderer Geräte nach der Anmeldung verschwunden. CI führt dafür die Android-Unit-Tests aus. Sync Windows ↔ Android ist damit bestätigt (Tresor von Hand gewählt). |
 | 2026-12-26 | Eigenes Logo (Entwurf „Prompt“) für Windows und Android statt des Termoso-Zeichens. |
 
 ## Stand
@@ -35,6 +36,27 @@ Schritt 1 (Test-Build) ohne eigene Signatur und ohne Veröffentlichung.
 
 Anleitung: [SYNOLOGY.md](SYNOLOGY.md). Die Apps akzeptieren `http://` und `https://`;
 HTTPS nur mit öffentlich vertrautem Zertifikat (`webpki-roots`, keine eigene CA).
+
+Stand 2026-12-26: läuft auf der Synology DS923+. `api`, PostgreSQL, Redis und RustFS
+sind healthy, `/readyz` meldet `ready`, Version 0.12.1, Image aus dem Fork-Build von
+Commit `72fa53e`. HTTPS mit Let's-Encrypt-Zertifikat, erreichbar nur im Heimnetz und
+per VPN, `TERMOSO_TRUST_PROXY=true`. RustFS 1.0.0 läuft auf dem DSM-Kernel 4.4.
+
+Abweichungen von `deploy/synology/` und der Anleitung (die Vorlage bleibt unverändert):
+
+- Deployment über Dockhand statt Container Manager.
+- Traefik statt DSM-Reverse-Proxy.
+- Keine Host-Ports, `NAS_IP` entfällt. `api` und `rustfs` haben feste Adressen in einem
+  externen macvlan-Netz, Direktzugriff ist per Firewall gesperrt.
+
+Geprüft (laut Besitzer, 2026-12-26): Windows- und Android-App sind verbunden, der Sync
+funktioniert, auch über WireGuard. Die `pg_dump`-Sicherung ist eingerichtet.
+
+Offen am Server:
+
+- Sitzungsprotokolle (Volume `termoso_rustfs`) sind ungesichert.
+- Update: neues Image mit `docker load` importieren und in Dockhand neu deployen.
+  Server und Apps sollten aus demselben Stand stammen.
 
 ## Test-Artefakte
 
