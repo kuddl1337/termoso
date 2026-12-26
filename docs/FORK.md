@@ -29,6 +29,37 @@ Windows- und Android-Geräte. Der Sync-Server läuft auf einer Synology, nur im 
 | 2026-12-26 | Android zeigt ohne eigene Auswahl den persönlichen Tresor (wie der Desktop) statt des lokalen, sonst wirkten Hosts anderer Geräte nach der Anmeldung verschwunden. CI führt dafür die Android-Unit-Tests aus. Sync Windows ↔ Android ist damit bestätigt (Tresor von Hand gewählt). |
 | 2026-12-26 | Android: Updater in der App statt Obtainium (noch abgeschaltet). `versionCode` = `MMmmpp` × 100 + Fork-Nummer (`-Ptermoso.forkBuild`). |
 | 2026-12-26 | Eigenes Logo (Entwurf „Prompt“) für Windows und Android statt des Termoso-Zeichens. |
+| 2026-12-26 | Signierte Releases über `fork-release.yml`, Secrets in der geschützten Umgebung `release`, Ergebnis ist immer ein Entwurf. Version immer `X.Y.Z-fork.N`. |
+
+## Releases
+
+Workflow `fork-release.yml` (nur von Hand, nur `main`): Windows x64, Android arm64 und
+Server amd64. Die Builds laufen ohne Secrets. Der letzte Job signiert in der geschützten
+Umgebung `release` (Freigabe durch den Besitzer), prüft beide Signaturen gegen die
+eingecheckten öffentlichen Werte und legt nur einen **Entwurf** an.
+
+Einmalig:
+
+1. Schlüssel selbst erzeugen und an zwei Orten sichern.
+2. Unter Settings → Environments die Umgebung `release` anlegen: Required reviewers =
+   Besitzer, „Prevent self-review“ aus, Deployment branches nur `main`.
+3. Dort (nicht als Repository-Secrets) eintragen: `ANDROID_KEYSTORE_BASE64`,
+   `ANDROID_KEYSTORE_PASSWORD` (Alias `termoso`), `TAURI_SIGNING_PRIVATE_KEY`,
+   `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
+4. Per PR die öffentlichen Werte einchecken: `apps/android/release-cert.sha256`
+   (SHA-256 des Zertifikats) und `plugins.updater.pubkey` in `tauri.conf.json`. Im selben
+   PR beide Updater einschalten (siehe „Offen“). Ohne die Werte bricht der Workflow ab.
+
+Je Release: Actions → Fork release → Run workflow mit Fork-Nummer N, vor der Freigabe
+den Commit des Laufs prüfen, dann den Entwurf unter Releases ansehen und selbst
+veröffentlichen (als „latest“, nicht als Pre-release).
+
+Version `X.Y.Z-fork.N`, Tag `vX.Y.Z-fork.N`. **Jedes** Release bekommt eine Nummer N ≥ 1,
+denn nach SemVer ist `X.Y.Z-fork.N` älter als `X.Y.Z`. Die Nummer wird je
+Original-Version hochgezählt.
+
+Das Windows-Installationsprogramm hat kein Codezertifikat: SmartScreen kann beim
+Installieren warnen.
 
 ## Android-Updater
 
@@ -43,8 +74,10 @@ Ein passendes Release hat:
 - Tag `vX.Y.Z` oder `vX.Y.Z-fork.N` (N = `termoso.forkBuild`),
 - eine APK mit Namen `termoso-<Version>-arm64-v8a.apk`, signiert mit dem eigenen Schlüssel.
 
-Das neueste Release muss später auch `latest.json` für Windows enthalten. Tauri hält
-`X.Y.Z-fork.N` für älter als `X.Y.Z`: beim Einschalten des Windows-Updaters klären.
+`fork-release.yml` legt dazu `latest.json` für Windows ins selbe Release. Adresse für den
+Windows-Updater:
+`https://github.com/kuddl1337/termoso/releases/latest/download/latest.json`.
+Die Signatur enthält die Version, beim Einschalten `requireSignedVersion` setzen.
 
 ## Stand
 
