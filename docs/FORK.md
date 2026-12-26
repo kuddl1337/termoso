@@ -31,7 +31,7 @@ Windows- und Android-Geräte. Der Sync-Server läuft auf einer Synology, nur im 
 | 2026-12-26 | Eigenes Logo (Entwurf „Prompt“) für Windows und Android statt des Termoso-Zeichens. |
 | 2026-12-26 | Signierte Releases über `fork-release.yml`, Secrets in der geschützten Umgebung `release`, Ergebnis ist immer ein Entwurf. Version immer `X.Y.Z-fork.N`. |
 | 2026-12-26 | Beide Updater eingeschaltet, mit eigenem Schlüssel und den Releases dieses Forks als Quelle. |
-| 2026-12-26 | Hacker-Look: Oberfläche beider Apps in den Farben des Terminal-Themes „Hacker Green“, nur über die Farb-Tokens. „Dynamic colors“ (Android) ist standardmäßig aus. Neues Logo folgt nach Auswahl. |
+| 2026-12-26 | Hacker-Look: Oberfläche beider Apps in den Farben des Terminal-Themes „Hacker Green“, nur über die Farb-Tokens. „Dynamic colors“ (Android) ist standardmäßig aus. Logo: „>_“ vor einem dunkelgrünen T (vom Besitzer gewählt). |
 
 ## Releases
 
