@@ -449,7 +449,7 @@ fun SettingsScreen(
                 )
                 RowDivider()
                 if (updatesEnabled) {
-                    UpdateRow()
+                    UpdateRows()
                     RowDivider()
                 }
                 ChevronRow(

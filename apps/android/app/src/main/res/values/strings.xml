@@ -1789,4 +1789,6 @@
     <string name="update_error_package">The download is not this app or not a newer version.</string>
     <string name="update_error_signature">The download is signed with a different key.</string>
     <string name="update_error_installer">The system installer could not be opened.</string>
+    <string name="update_check_on_start">Check when the app starts</string>
+    <string name="update_check_on_start_summary">At most once a day. Nothing is downloaded without asking.</string>
 </resources>

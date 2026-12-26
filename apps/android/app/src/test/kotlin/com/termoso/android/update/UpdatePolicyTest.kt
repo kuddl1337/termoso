@@ -83,4 +83,16 @@ class UpdatePolicyTest {
             assertThrows(UpdateException::class.java) { checkApk(installed, bad) }
         }
     }
+
+    @Test
+    fun startCheckRunsAtMostOnceADay() {
+        val day = 24 * 60 * 60 * 1000L
+        val now = 100 * day
+        assertTrue(isStartCheckDue(0, now))
+        assertFalse(isStartCheckDue(now, now))
+        assertFalse(isStartCheckDue(now - day + 1, now))
+        assertTrue(isStartCheckDue(now - day, now))
+        // The clock was set back.
+        assertTrue(isStartCheckDue(now + 1, now))
+    }
 }
