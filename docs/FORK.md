@@ -32,6 +32,8 @@ Windows- und Android-Geräte. Der Sync-Server läuft auf einer Synology, nur im 
 | 2026-12-26 | Signierte Releases über `fork-release.yml`, Secrets in der geschützten Umgebung `release`, Ergebnis ist immer ein Entwurf. Version immer `X.Y.Z-fork.N`. |
 | 2026-12-26 | Beide Updater eingeschaltet, mit eigenem Schlüssel und den Releases dieses Forks als Quelle. |
 | 2026-12-26 | Hacker-Look: Oberfläche beider Apps in den Farben des Terminal-Themes „Hacker Green“, nur über die Farb-Tokens. „Dynamic colors“ (Android) ist standardmäßig aus. Logo: „>_“ vor einem dunkelgrünen T (vom Besitzer gewählt). |
+| 2026-12-30 | Android verbindet eine mit `exit` beendete Shell bei Netzwechsel nicht mehr neu (PR #29, wird vor dem Merge geprüft). |
+| 2026-12-30 | Release-Notizen und Update-Dialog listen die Änderungen seit dem letzten Release. Das Server-Image hat zusätzlich den festen Tag `termoso-server:fork`. |
 
 ## Releases
 
