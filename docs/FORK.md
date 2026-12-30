@@ -30,6 +30,7 @@ Windows- und Android-Geräte. Der Sync-Server läuft auf einer Synology, nur im 
 | 2026-12-26 | Android: Updater in der App statt Obtainium (noch abgeschaltet). `versionCode` = `MMmmpp` × 100 + Fork-Nummer (`-Ptermoso.forkBuild`). |
 | 2026-12-26 | Eigenes Logo (Entwurf „Prompt“) für Windows und Android statt des Termoso-Zeichens. |
 | 2026-12-26 | Signierte Releases über `fork-release.yml`, Secrets in der geschützten Umgebung `release`, Ergebnis ist immer ein Entwurf. Version immer `X.Y.Z-fork.N`. |
+| 2026-12-30 | Releases werden nach bestandener automatischer Prüfung selbst veröffentlicht (Wunsch des Besitzers). |
 | 2026-12-26 | Beide Updater eingeschaltet, mit eigenem Schlüssel und den Releases dieses Forks als Quelle. |
 | 2026-12-26 | Hacker-Look: Oberfläche beider Apps in den Farben des Terminal-Themes „Hacker Green“, nur über die Farb-Tokens. „Dynamic colors“ (Android) ist standardmäßig aus. Logo: „>_“ vor einem dunkelgrünen T (vom Besitzer gewählt). |
 | 2026-12-30 | Android verbindet eine mit `exit` beendete Shell bei Netzwechsel nicht mehr neu (PR #29). |
@@ -40,8 +41,11 @@ Windows- und Android-Geräte. Der Sync-Server läuft auf einer Synology, nur im 
 
 Workflow `fork-release.yml` (nur von Hand, nur `main`): Windows x64, Android arm64 und
 Server amd64. Die Builds laufen ohne Secrets. Der letzte Job signiert in der geschützten
-Umgebung `release` (Freigabe durch den Besitzer), prüft beide Signaturen gegen die
-eingecheckten öffentlichen Werte und legt nur einen **Entwurf** an.
+Umgebung `release` (mit Freigabe durch den Besitzer, solange dort Pflicht-Prüfer eingetragen sind), prüft beide Signaturen gegen die
+eingecheckten öffentlichen Werte und legt einen Entwurf an. Danach prüft
+`scripts/verify-fork-release.sh` die hochgeladenen Dateien (Version, Signaturen,
+`latest.json`, Prüfsummen) und veröffentlicht nur bei bestandener Prüfung, sonst bleibt
+der Entwurf liegen und der Lauf ist rot.
 
 Einmalig:
 
@@ -56,9 +60,10 @@ Einmalig:
    (Schlüssel-ID `C7DA13BE3DB22E19`). Ohne die Werte bricht der Workflow ab.
 
 Je Release: Actions → Fork release → Run workflow mit Fork-Nummer N (den Start darf
-Claude übernehmen). Die Freigabe der Umgebung `release` klickt der Besitzer, vorher den
-Commit des Laufs prüfen. Claude prüft den Entwurf, „Publish release“ klickt der Besitzer
-(als „latest“, nicht als Pre-release): Claudes GitHub-Zugang darf keine Releases ändern.
+Claude übernehmen). Verlangt die Umgebung `release` eine Freigabe, klickt sie der
+Besitzer, vorher den Commit des Laufs prüfen. Ohne Pflicht-Prüfer läuft alles bis zur
+Veröffentlichung ohne Klick. Dann signiert und veröffentlicht jeder Start von `main`
+ungeprüft durch einen Menschen.
 
 Version `X.Y.Z-fork.N`, Tag `vX.Y.Z-fork.N`. **Jedes** Release bekommt eine Nummer N ≥ 1,
 denn nach SemVer ist `X.Y.Z-fork.N` älter als `X.Y.Z`. Die Nummer wird je

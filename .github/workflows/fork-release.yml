@@ -1,9 +1,10 @@
 # Signed release of this fork: Windows x64, Android arm64, server amd64.
 #
 # Started by hand only, from main. The builds run without any secret. The one job
-# that signs runs in the protected environment `release`, so it waits for the
-# owner's approval, and it ends with a *draft* release: publishing stays a manual
-# step. See docs/FORK.md.
+# that signs runs in the environment `release` (with required reviewers it waits
+# for their approval). It creates a draft release, checks the uploaded files and
+# publishes only if every check passes; otherwise the draft stays and the run
+# fails. See docs/FORK.md.
 name: Fork release
 
 on:
@@ -33,7 +34,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      actions: read
     outputs:
       version: ${{ steps.v.outputs.version }}
     steps:
@@ -52,11 +52,11 @@ jobs:
           if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$version" >/dev/null 2>&1; then
             echo "::error::tag v$version already exists"; exit 1
           fi
-          # Without required reviewers the signing job would not wait for anyone.
-          reviewers=$(gh api "repos/$GITHUB_REPOSITORY/environments/release" \
-            --jq '[.protection_rules[].type] | index("required_reviewers") != null' || echo false)
-          [ "$reviewers" = true ] \
-            || { echo "::error::environment 'release' is missing or has no required reviewers"; exit 1; }
+          # Releases publish themselves, so never put an older one in front of the updaters.
+          if latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2>/dev/null); then
+            newest=$(printf '%s\n' "$latest" "v$version" | sort -V | tail -1)
+            [ "$newest" = "v$version" ] || { echo "::error::v$version is not newer than $latest"; exit 1; }
+          fi
           # Public values the owner has to commit first (docs/FORK.md).
           [ -s apps/android/release-cert.sha256 ] \
             || { echo "::error::apps/android/release-cert.sha256 is missing"; exit 1; }
@@ -155,7 +155,7 @@ jobs:
   # Signing and drafting share one job so that signed files never become workflow
   # artifacts, which anyone signed in to GitHub could download from a public repo.
   release:
-    name: sign and create draft release
+    name: sign, check and publish release
     needs: [prepare, windows, android, server]
     runs-on: ubuntu-latest
     environment: release
@@ -180,6 +180,10 @@ jobs:
           sudo apt-get install -y --no-install-recommends minisign
           [ -x "$ANDROID_HOME/build-tools/36.0.0/apksigner" ] \
             || "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0"
+          # Everything the publish check needs, before any secret is used.
+          for t in minisign "$ANDROID_HOME/build-tools/36.0.0/apksigner" "$ANDROID_HOME/build-tools/36.0.0/aapt2"; do
+            command -v "$t" >/dev/null || { echo "::error::missing tool $t"; exit 1; }
+          done
       - name: Download the builds
         env:
           GH_TOKEN: ${{ github.token }}
@@ -265,3 +269,17 @@ jobs:
           NOTES
           gh release create "$tag" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" \
             --title "Termoso Fork $VERSION" --notes-file "$RUNNER_TEMP/notes.md" assets/*
+
+      # Checks what was actually uploaded. Any failure leaves the draft unpublished.
+      - name: Check the draft and publish it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$VERSION"
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/draft"
+          APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner" AAPT2="$ANDROID_HOME/build-tools/36.0.0/aapt2" \
+            scripts/verify-fork-release.sh "$RUNNER_TEMP/draft" "$VERSION"
+          state=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,targetCommitish \
+            --jq '"\(.isDraft) \(.isPrerelease) \(.targetCommitish)"')
+          [ "$state" = "true false $GITHUB_SHA" ] || { echo "::error::unexpected draft state: $state"; exit 1; }
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest
