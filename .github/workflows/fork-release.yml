@@ -235,14 +235,28 @@ jobs:
           existing=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq ".[] | select(.tag_name == \"$tag\") | .id")
           [ -z "$existing" ] || { echo "::error::a release for $tag already exists, delete the draft first"; exit 1; }
           exe="termoso-$VERSION-x64-setup.exe"
+          # What is new since the last published release: commit subjects, without
+          # merges, "@" removed so nobody gets mentioned. Both apps show this text.
+          changes="$RUNNER_TEMP/changes.md"
+          : > "$changes"
+          if prev=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name); then
+            gh api "repos/$GITHUB_REPOSITORY/compare/$prev...$GITHUB_SHA" \
+              --jq '.commits | reverse[] | select(.parents | length == 1) | .commit.message | split("\n")[0]' \
+              | tr -d '@' | awk 'NR <= 20 { print "- " $0 } END { if (NR > 20) print "- and " NR - 20 " more" }' \
+              > "$changes" || : > "$changes"
+          fi
+          [ ! -s "$changes" ] || sed -i "1i What is new since $prev:" "$changes"
           jq -n --arg version "$VERSION" --arg date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
             --arg url "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$exe" \
+            --rawfile changes "$changes" \
             --rawfile sig "assets/$exe.sig" \
-            '{version: $version, notes: "Termoso Fork \($version)", pub_date: $date,
+            '{version: $version, notes: "Termoso Fork \($version)\n\n\($changes)", pub_date: $date,
               platforms: {"windows-x86_64": {signature: $sig, url: $url},
                           "windows-x86_64-nsis": {signature: $sig, url: $url}}}' > assets/latest.json
           (cd assets && sha256sum -- * > ../SHA256SUMS.txt) && mv SHA256SUMS.txt assets/
           cat > "$RUNNER_TEMP/notes.md" <<NOTES
+          $(cat "$changes")
+
           Termoso Fork $VERSION, a modified build of termoso/termoso (AGPL-3.0). Source: commit $GITHUB_SHA.
 
           - Windows x64: $exe (no code signing certificate, SmartScreen may warn)
