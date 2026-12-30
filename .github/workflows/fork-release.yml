@@ -143,8 +143,8 @@ jobs:
       - env:
           VERSION: ${{ needs.prepare.outputs.version }}
         run: |
-          DOCKER_BUILDKIT=1 docker build --platform linux/amd64 -f deploy/Dockerfile -t "termoso-server:$VERSION" .
-          docker save "termoso-server:$VERSION" | gzip > "$RUNNER_TEMP/termoso-server-$VERSION-amd64.tar.gz"
+          DOCKER_BUILDKIT=1 docker build --platform linux/amd64 -f deploy/Dockerfile -t "termoso-server:$VERSION" -t termoso-server:fork .
+          docker save "termoso-server:$VERSION" termoso-server:fork | gzip > "$RUNNER_TEMP/termoso-server-$VERSION-amd64.tar.gz"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: server
