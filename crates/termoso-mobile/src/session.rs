@@ -196,6 +196,9 @@ struct Inner {
     input_rx: Mutex<Option<mpsc::UnboundedReceiver<Vec<u8>>>>,
     state: Arc<Mutex<SessionState>>,
     closed: tokio::sync::Notify,
+    /// The remote program ended by itself (`exit`, Ctrl-D), as opposed to a
+    /// dropped connection; such a session is not reconnected automatically.
+    ended_by_exit: AtomicBool,
     /// Last title the remote set (what a share announces).
     title: Mutex<Option<String>>,
     /// Set while this terminal is being shared: output is mirrored into it.
@@ -649,6 +652,7 @@ impl SshSession {
             input_rx: Mutex::new(Some(input_rx)),
             state,
             closed: tokio::sync::Notify::new(),
+            ended_by_exit: AtomicBool::new(false),
             title: Mutex::new(None),
             share: Mutex::new(None),
             view: None,
@@ -795,6 +799,7 @@ impl SshSession {
             input_rx: Mutex::new(Some(input_rx)),
             state,
             closed: tokio::sync::Notify::new(),
+            ended_by_exit: AtomicBool::new(false),
             title: Mutex::new(None),
             share: Mutex::new(None),
             view: Some(view.clone()),
@@ -963,6 +968,11 @@ impl SshSession {
 
     pub fn state(&self) -> SessionState {
         self.inner.state.lock().expect("state poisoned").clone()
+    }
+
+    /// Whether the shell ended on its own rather than the connection dropping.
+    pub fn ended_by_exit(&self) -> bool {
+        self.inner.ended_by_exit.load(Ordering::SeqCst)
     }
 
     /// Current frame.
@@ -1869,6 +1879,13 @@ async fn pump(
                         TermEvent::Exit { code, signal } => {
                             if dirty {
                                 inner.listener.on_render();
+                            }
+                            // Only reached when the far end said so: an SSH exit
+                            // status, or Mosh's shutdown handshake (no code). A
+                            // lost connection arrives as `Closed` or `Error`. A
+                            // signal counts as a drop, as on the desktop.
+                            if signal.is_none() {
+                                inner.ended_by_exit.store(true, Ordering::SeqCst);
                             }
                             return match (code, signal) {
                                 (Some(0), _) | (None, None) => None,

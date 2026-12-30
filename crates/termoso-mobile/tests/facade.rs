@@ -274,6 +274,9 @@ impl russh::server::Handler for Handler {
                 session.exit_status_request(channel, 0)?;
                 session.eof(channel)?;
                 session.close(channel)?;
+            } else if data == b"drop\r" {
+                // Cut the whole connection without ending the shell.
+                session.disconnect(russh::Disconnect::ByApplication, "", "")?;
             } else {
                 session.data(channel, Bytes::copy_from_slice(data))?;
             }
@@ -911,6 +914,7 @@ async fn telnet_quick_and_saved_host() {
     wait_text(&session, "login:");
     session.disconnect();
     rec.wait_state(|s| matches!(s, SessionState::Closed { .. }));
+    assert!(!session.ended_by_exit());
 
     // An SSH-only host has no Telnet section to pick.
     let mut d = app
@@ -1068,6 +1072,7 @@ async fn quick_connect_password_flow() {
     session.write(b"exit\r".to_vec());
     let st = rec.wait_state(|s| matches!(s, SessionState::Closed { .. }));
     assert!(matches!(st, SessionState::Closed { .. }));
+    assert!(session.ended_by_exit());
     assert!(*rec.renders.lock().unwrap() > 0);
 
     let kh = app.known_hosts().unwrap();
@@ -1079,6 +1084,40 @@ async fn quick_connect_password_flow() {
     assert!(hist[0].error.is_none());
     app.forget_known_host(kh[0].id.clone()).unwrap();
     assert!(app.known_hosts().unwrap().is_empty());
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn dropped_connection_is_not_an_exit() {
+    let port = start(false).await;
+    let (app, _dir) = app();
+    let rec = Arc::new(Recorder::default());
+    let target = QuickTarget {
+        host: "127.0.0.1".into(),
+        port,
+        username: USER.into(),
+        protocol: "ssh".into(),
+    };
+    let session = app.connect_quick(target, opts(), rec.clone()).unwrap();
+    let (id, _) = rec.wait_prompt(0);
+    assert!(session.answer(
+        id,
+        PromptAnswer::HostKey {
+            decision: HostKeyChoice::AcceptAndSave
+        }
+    ));
+    let (id, _) = rec.wait_prompt(1);
+    assert!(session.answer(
+        id,
+        PromptAnswer::Secret {
+            value: PASSWORD.into(),
+            remember: false
+        }
+    ));
+    rec.wait_state(|s| matches!(s, SessionState::Connected));
+    wait_text(&session, "prompt$");
+    session.write(b"drop\r".to_vec());
+    rec.wait_state(|s| matches!(s, SessionState::Closed { .. }));
+    assert!(!session.ended_by_exit());
 }
 
 #[tokio::test(flavor = "multi_thread")]
