@@ -34,6 +34,7 @@ Windows- und Android-Geräte. Der Sync-Server läuft auf einer Synology, nur im 
 | 2026-12-26 | Hacker-Look: Oberfläche beider Apps in den Farben des Terminal-Themes „Hacker Green“, nur über die Farb-Tokens. „Dynamic colors“ (Android) ist standardmäßig aus. Logo: „>_“ vor einem dunkelgrünen T (vom Besitzer gewählt). |
 | 2026-12-30 | Android verbindet eine mit `exit` beendete Shell bei Netzwechsel nicht mehr neu (PR #29). |
 | 2026-12-30 | Release-Notizen und Update-Dialog listen die Änderungen seit dem letzten Release. Das Server-Image hat zusätzlich den festen Tag `termoso-server:fork`. |
+| 2026-12-30 | Deutsche Übersetzung (per du) für Windows und Android: `apps/desktop/src/i18n/de.json` und `values-de/strings.xml`. Die Web-Oberfläche bleibt ohne Deutsch. Nach Übernahmen aus dem Original erscheinen neue Desktop-Texte englisch, bis sie in `de.json` stehen; fehlende Android-Texte meldet der Lint in der CI als Fehler. |
 
 ## Releases
 

@@ -1,7 +1,7 @@
 # Translating Termoso
 
 English is the source language and lives in code; Russian ships with every
-app. Each app keeps its strings in a Weblate-readable file, so a new language
+app. This fork also ships German in the desktop and Android apps. Each app keeps its strings in a Weblate-readable file, so a new language
 is a new file plus one line to register it:
 
 | App                   | Source                                             | Translations                        | Format                             |

@@ -88,6 +88,7 @@ private val lockDelays = listOf(
 private val languages = listOf(
     AppLanguage.SYSTEM to R.string.system_default,
     "en" to R.string.language_english,
+    "de" to R.string.language_german,
     "ru" to R.string.language_russian,
 )
 

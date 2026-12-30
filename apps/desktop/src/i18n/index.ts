@@ -3,21 +3,23 @@
 // falls back to English for anything untranslated.
 
 import { createElement, Fragment, useSyncExternalStore, type ReactNode } from "react";
+import { de } from "./de";
 import { ru } from "./ru";
 
 /** `system` follows the OS / webview locale. */
-export type Language = "system" | "en" | "ru";
-export type Locale = "en" | "ru";
+export type Language = "system" | "en" | "de" | "ru";
+export type Locale = "en" | "de" | "ru";
 
-export const LANGUAGES: readonly Language[] = ["system", "en", "ru"];
+export const LANGUAGES: readonly Language[] = ["system", "en", "de", "ru"];
 
 /** Names shown in the language picker, each in its own language. */
-export const LOCALE_NAMES: Record<Locale, string> = { en: "English", ru: "Русский" };
+export const LOCALE_NAMES: Record<Locale, string> = { en: "English", de: "Deutsch", ru: "Русский" };
 
 const STORAGE_KEY = "termoso.language";
 
 const TABLES: Record<Locale, Readonly<Record<string, string>> | undefined> = {
   en: undefined,
+  de,
   ru,
 };
 
@@ -44,6 +46,7 @@ export function systemLocale(): Locale {
         ? navigator.languages
         : [navigator.language];
   for (const tag of tags) {
+    if (tag.toLowerCase().startsWith("de")) return "de";
     if (tag.toLowerCase().startsWith("ru")) return "ru";
   }
   return "en";
@@ -63,7 +66,7 @@ function apply() {
 }
 apply();
 
-/** The stored preference (`system` | `en` | `ru`). */
+/** The stored preference (`system` | `en` | `de` | `ru`). */
 export function language(): Language {
   return setting;
 }
