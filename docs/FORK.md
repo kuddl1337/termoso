@@ -87,6 +87,11 @@ Die Signatur enthält die Version, `requireSignedVersion` ist gesetzt.
 Erstes signiertes Release `v0.12.1-fork.1` am 2026-12-26 veröffentlicht (Commit `d69df4b`):
 Windows x64, Android arm64, Server amd64 und `latest.json`. Beide Updater sind eingeschaltet.
 
+30.12.2026: Doppelklick auf einen Host (Windows) repariert. Der erste Klick öffnet das
+Seitenfenster, wodurch die Liste umbricht; der zweite traf einen anderen Host. Jetzt
+gehört der zweite Klick immer zum zuerst geklickten Host und verbindet dorthin
+(`apps/desktop/src/hosts/doubleClick.ts`). Testen mit dem nächsten Release.
+
 ## Sync-Server
 
 Anleitung: [SYNOLOGY.md](SYNOLOGY.md). Die Apps akzeptieren `http://` und `https://`;

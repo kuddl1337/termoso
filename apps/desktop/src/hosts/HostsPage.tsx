@@ -114,6 +114,7 @@ import {
   useOpenFileRequests,
 } from "@/app/navigation";
 import { isSshConfigFile } from "@/app/deepLinks";
+import { armDoubleClick } from "./doubleClick";
 import { HostGrid, hostTarget } from "./HostGrid";
 import { HostList } from "./HostList";
 import { useVaultPresence } from "./PresenceViews";
@@ -512,6 +513,7 @@ export function HostsPage() {
     if (e && (e.ctrlKey || e.metaKey)) return toggleHost(h);
     if (e?.shiftKey) return selectRange(h);
     if (visibleChecked.size > 0) return toggleHost(h);
+    if (e) armDoubleClick(e, () => connectHost(h));
     setPanel({ mode: "edit", id: h.id });
   };
   /** Terminal for hosts that have one; a WebDAV-only host opens its share in Files. */
