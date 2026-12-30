@@ -7,11 +7,14 @@ Sitzungsprotokolle).
 
 ## 1. Server-Image holen
 
-1. Auf GitHub unter **Actions → Fork build** den neuesten grünen Lauf öffnen und unter
-   *Artifacts* `termoso-server-amd64` laden (14 Tage verfügbar).
-2. ZIP entpacken. Darin liegt `termoso-server-amd64.tar`.
-3. Container Manager → **Image** → **Aktion** → **Importieren** → *Aus Datei
-   hinzufügen* → die `.tar` wählen. Danach gibt es das Image `termoso-server:fork-test`.
+1. Auf GitHub unter **Releases** beim neuesten Release
+   `termoso-server-<Version>-amd64.tar.gz` laden.
+2. Container Manager → **Image** → **Aktion** → **Importieren** → *Aus Datei
+   hinzufügen* → die Datei wählen. Danach gibt es das Image `termoso-server:fork`
+   (zusätzlich mit der Versionsnummer als Tag).
+
+Für einen Teststand ohne Release: **Actions → Fork build**, Artefakt
+`termoso-server-amd64` (14 Tage verfügbar). Darin liegt `termoso-server-amd64.tar`.
 
 PostgreSQL, Redis und RustFS lädt Container Manager beim ersten Start selbst.
 Server und Apps sollten aus demselben Stand stammen: der Server lehnt ältere
@@ -109,5 +112,5 @@ cd /volume1/docker/termoso && docker exec termoso-postgres-1 pg_dump -U termoso 
 
 Sitzungsprotokolle (Volume `termoso_rustfs`) sind darin nicht enthalten.
 
-Update: neues Image importieren (ersetzt `termoso-server:fork-test`), dann im
+Update: neues Image importieren (ersetzt `termoso-server:fork`), dann im
 Projekt **Aktion → Stoppen** und **Erstellen**. Vorher einmal sichern.

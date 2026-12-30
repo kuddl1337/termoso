@@ -28,7 +28,7 @@ jobs:
           context: .
           file: deploy/Dockerfile
           platforms: linux/amd64
-          tags: termoso-server:fork-test
+          tags: termoso-server:fork
           outputs: type=docker,dest=${{ runner.temp }}/termoso-server-amd64.tar
           cache-from: type=gha,scope=server-amd64
           cache-to: type=gha,mode=max,scope=server-amd64

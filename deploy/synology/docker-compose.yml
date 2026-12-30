@@ -9,7 +9,7 @@ name: termoso
 
 services:
   api:
-    image: termoso-server:fork-test
+    image: termoso-server:fork
     pull_policy: never
     restart: unless-stopped
     env_file: .env
