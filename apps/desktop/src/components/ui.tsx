@@ -51,7 +51,7 @@ function sxList(sx?: SxProps<Theme>): readonly SxItem[] {
 export type TileTone = "accent" | "neutral" | "info" | "warning" | "danger" | "purple";
 
 const toneColor: Record<TileTone, { fg: string; bg: string }> = {
-  accent: { fg: "primary.main", bg: "rgba(43,184,132,0.18)" },
+  accent: { fg: "primary.main", bg: "rgba(21,208,13,0.18)" },
   info: { fg: "secondary.main", bg: "rgba(90,169,230,0.18)" },
   warning: { fg: "warning.main", bg: "rgba(248,170,75,0.18)" },
   danger: { fg: "error.main", bg: "rgba(242,94,97,0.18)" },

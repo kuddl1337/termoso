@@ -28,12 +28,48 @@ Windows- und Android-Geräte. Der Sync-Server läuft auf einer Synology, nur im 
 | 2026-12-25 | Android App Links zeigen auf den Platzhalter `termoso.invalid` (im LAN nicht nutzbar). |
 | 2026-12-26 | Android zeigt ohne eigene Auswahl den persönlichen Tresor (wie der Desktop) statt des lokalen, sonst wirkten Hosts anderer Geräte nach der Anmeldung verschwunden. CI führt dafür die Android-Unit-Tests aus. Sync Windows ↔ Android ist damit bestätigt (Tresor von Hand gewählt). |
 | 2026-12-26 | Android: Updater in der App statt Obtainium (noch abgeschaltet). `versionCode` = `MMmmpp` × 100 + Fork-Nummer (`-Ptermoso.forkBuild`). |
+| 2026-12-26 | Eigenes Logo (Entwurf „Prompt“) für Windows und Android statt des Termoso-Zeichens. |
+| 2026-12-26 | Signierte Releases über `fork-release.yml`, Secrets in der geschützten Umgebung `release`, Ergebnis ist immer ein Entwurf. Version immer `X.Y.Z-fork.N`. |
+| 2026-12-26 | Beide Updater eingeschaltet, mit eigenem Schlüssel und den Releases dieses Forks als Quelle. |
+| 2026-12-26 | Hacker-Look: Oberfläche beider Apps in den Farben des Terminal-Themes „Hacker Green“, nur über die Farb-Tokens. „Dynamic colors“ (Android) ist standardmäßig aus. Logo: „>_“ vor einem dunkelgrünen T (vom Besitzer gewählt). |
+
+## Releases
+
+Workflow `fork-release.yml` (nur von Hand, nur `main`): Windows x64, Android arm64 und
+Server amd64. Die Builds laufen ohne Secrets. Der letzte Job signiert in der geschützten
+Umgebung `release` (Freigabe durch den Besitzer), prüft beide Signaturen gegen die
+eingecheckten öffentlichen Werte und legt nur einen **Entwurf** an.
+
+Einmalig:
+
+1. Schlüssel selbst erzeugen und an zwei Orten sichern.
+2. Unter Settings → Environments die Umgebung `release` anlegen: Required reviewers =
+   Besitzer, „Prevent self-review“ aus, Deployment branches nur `main`.
+3. Dort (nicht als Repository-Secrets) eintragen: `ANDROID_KEYSTORE_BASE64`,
+   `ANDROID_KEYSTORE_PASSWORD` (Alias `termoso`), `TAURI_SIGNING_PRIVATE_KEY`,
+   `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
+4. Per PR die öffentlichen Werte einchecken: `apps/android/release-cert.sha256`
+   (SHA-256 des Zertifikats) und `plugins.updater.pubkey` in `tauri.conf.json`
+   (Schlüssel-ID `C7DA13BE3DB22E19`). Ohne die Werte bricht der Workflow ab.
+
+Je Release: Actions → Fork release → Run workflow mit Fork-Nummer N (den Start darf
+Claude übernehmen). Die Freigabe der Umgebung `release` klickt der Besitzer, vorher den
+Commit des Laufs prüfen. Claude prüft den Entwurf, „Publish release“ klickt der Besitzer
+(als „latest“, nicht als Pre-release): Claudes GitHub-Zugang darf keine Releases ändern.
+
+Version `X.Y.Z-fork.N`, Tag `vX.Y.Z-fork.N`. **Jedes** Release bekommt eine Nummer N ≥ 1,
+denn nach SemVer ist `X.Y.Z-fork.N` älter als `X.Y.Z`. Die Nummer wird je
+Original-Version hochgezählt.
+
+Das Windows-Installationsprogramm hat kein Codezertifikat: SmartScreen kann beim
+Installieren warnen.
 
 ## Android-Updater
 
 Code in `apps/android/app/src/main/kotlin/com/termoso/android/update/`. Er fragt das neueste
-Release (keine Entwürfe oder Vorabversionen) dieses Forks ab, nur auf Knopfdruck unter
-Einstellungen. Vor dem Installieren prüft er SHA-256 (von GitHub), Paketname, höheren
+Release (keine Entwürfe oder Vorabversionen) dieses Forks ab: auf Knopfdruck unter
+Einstellungen und beim App-Start (Schalter, standardmäßig an, höchstens einmal am Tag,
+Fehler bleiben still). Geladen wird erst nach Antippen im Dialog. Vor dem Installieren prüft er SHA-256 (von GitHub), Paketname, höheren
 `versionCode` und gleiches Signaturzertifikat; installiert wird über den Android-Dialog.
 
 Ein passendes Release hat:
@@ -41,12 +77,15 @@ Ein passendes Release hat:
 - Tag `vX.Y.Z` oder `vX.Y.Z-fork.N` (N = `termoso.forkBuild`),
 - eine APK mit Namen `termoso-<Version>-arm64-v8a.apk`, signiert mit dem eigenen Schlüssel.
 
-Das neueste Release muss später auch `latest.json` für Windows enthalten. Tauri hält
-`X.Y.Z-fork.N` für älter als `X.Y.Z`: beim Einschalten des Windows-Updaters klären.
+`fork-release.yml` legt dazu `latest.json` für Windows ins selbe Release. Adresse für den
+Windows-Updater:
+`https://github.com/kuddl1337/termoso/releases/latest/download/latest.json`.
+Die Signatur enthält die Version, `requireSignedVersion` ist gesetzt.
 
 ## Stand
 
-Schritt 1 (Test-Build) ohne eigene Signatur und ohne Veröffentlichung.
+Erstes signiertes Release `v0.12.1-fork.1` am 2026-12-26 veröffentlicht (Commit `d69df4b`):
+Windows x64, Android arm64, Server amd64 und `latest.json`. Beide Updater sind eingeschaltet.
 
 ## Sync-Server
 
@@ -86,11 +125,11 @@ Actions → Lauf des Pull Requests → Artifacts:
 
 ## Sicherheitsmeldungen
 
-- Dependabot (`.github/dependabot.yml`): Sicherheitskorrekturen sofort, normale
-  Updates monatlich und erst ab 7 Tagen Alter.
+- Dependabot (`.github/dependabot.yml`): nur Sicherheitskorrekturen. Normale
+  Updates sind abgeschaltet und kommen mit dem Original (26.12.2026).
 - Voraussetzung in den Repo-Einstellungen: Dependency graph, Dependabot alerts,
   security updates und (bei Forks extra) version updates.
-- Montag und Donnerstag prüft Claude Meldungen und Dependabot-PRs und startet den
+- Montags prüft Claude Meldungen und Dependabot-PRs und startet den
   Workflow „Upstream check“ für Neues im Original. Gemeldet werden nur neue Funde.
 - Dependabot-PRs darf Claude nach Prüfung und grüner CI mergen (Freigabe 26.12.2026).
 - Nicht abgedeckt: Schwachstellen in den Basis-Images selbst. Updates im Original
@@ -107,18 +146,15 @@ Bewertung der Meldungen vom 26.12.2026 (Alerts 1–15):
 
 ## Offen
 
-- Updater einschalten: eigene Adresse und eigenen öffentlichen Schlüssel eintragen
-  (`tauri.conf.json`, `update.rs`, `UpdatesCard.tsx`), dann `UPDATES_ENABLED = true`.
-  Bis dahin steht in `tauri.conf.json` noch der öffentliche Schlüssel des Originals.
-- Android-Updater einschalten: eigener Signaturschlüssel und erstes signiertes Release,
-  dann `UPDATES_ENABLED = true` in `update/UpdatePolicy.kt`. Debug-Builds prüfen nie.
+- Updater unter echten Bedingungen testen: mit dem nächsten Release auf Windows und
+  Android von `0.12.1-fork.1` aus aktualisieren.
 - Web-Oberfläche und E-Mails des Servers verlinken noch auf das Original.
 - Anmelden: `http://` funktioniert im LAN. `https://` nur mit öffentlich vertrautem
   Zertifikat, selbst signierte oder private CAs lehnen die Apps ab.
 - Neben dem Original: `ssh://`-Links öffnet die zuletzt installierte App, und den
   SSH-Agent (`termoso-ssh-agent`) kann nur eine der beiden gleichzeitig anbieten.
 - Eigene Signaturschlüssel (Android, Updater) erzeugt und sichert der Besitzer selbst.
-- `cargo deny` meldet noch `curve25519-dalek` 4.1.3 (RUSTSEC-2026-0620, nur bei
-  Nightly-Builds mit AVX-512 betroffen; wir bauen mit Stable) und `chrono` als nicht
-  mehr gepflegt (RUSTSEC-2026-0543). Beides braucht Änderungen im Original oder einen
-  Eintrag in `deny.toml`.
+- `deny.toml` nimmt zwei bekannte Meldungen als geprüfte Ausnahmen aus (Freigabe
+  26.12.2026): `curve25519-dalek` 4.1.3 (RUSTSEC-2026-0620, nur Nightly-Builds mit
+  AVX-512; wir bauen mit Stable) und `chrono` (RUSTSEC-2026-0543, nur nicht mehr
+  gepflegt). Beide Einträge entfernen, sobald das Original sie behebt.

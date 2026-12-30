@@ -3,20 +3,20 @@ package com.termoso.android.ui.theme
 import androidx.compose.ui.graphics.Color
 
 // Brand palette shared with the desktop client (apps/desktop/src/theme/theme.ts).
-val Emerald = Color(0xFF2BB884)
-val EmeraldDark = Color(0xFF1F8F66)
-val EmeraldLight = Color(0xFF5FD0A4)
+val Emerald = Color(0xFF15D00D)
+val EmeraldDark = Color(0xFF0C7F07)
+val EmeraldLight = Color(0xFF5CF055)
 val Sky = Color(0xFF5AA9E6)
 
 object DarkLayers {
-    val lowest = Color(0xFF141826)
-    val base = Color(0xFF1C2032)
-    val high = Color(0xFF262B3F)
-    val highest = Color(0xFF30364C)
-    val strong = Color(0xFF3E4459)
-    val disabled = Color(0xFF5A5E73)
-    val secondary = Color(0xFF8D91A5)
-    val text = Color(0xFFF1F3F8)
+    val lowest = Color(0xFF020F01)
+    val base = Color(0xFF061606)
+    val high = Color(0xFF0C200B)
+    val highest = Color(0xFF132D11)
+    val strong = Color(0xFF1E401B)
+    val disabled = Color(0xFF46663F)
+    val secondary = Color(0xFF7DAE76)
+    val text = Color(0xFFCFF5CA)
 }
 
 object LightLayers {

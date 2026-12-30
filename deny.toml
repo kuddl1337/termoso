@@ -69,6 +69,14 @@ ignore = [
   { id = "RUSTSEC-2026-0370", reason = "zvariant via zbus 5 (notify-rust, secret-service); Linux desktop only, no vulnerability" },
   { id = "RUSTSEC-2026-0371", reason = "zbus_names via zbus 5 (notify-rust, secret-service); Linux desktop only, no vulnerability" },
   { id = "RUSTSEC-2026-0372", reason = "zvariant_derive via zbus 5 (notify-rust, secret-service); Linux desktop only, no vulnerability" },
+  # curve25519-dalek 4.x AVX-512 backend can compute wrong scalar multiplications.
+  # For 4.0.0 - 4.1.3 that backend only exists in nightly builds; everything we
+  # ship is built with stable Rust. Fixed only in 5.1. Drop once upstream Termoso
+  # moves past 4.x.
+  { id = "RUSTSEC-2026-0620", reason = "curve25519-dalek 4.1.3 AVX-512 backend needs a nightly compiler; release builds use stable" },
+  # chrono is no longer maintained; the advisory reports no vulnerability. Drop
+  # once upstream Termoso replaces it.
+  { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained, no vulnerability; replacing it is upstream's change" },
 ]
 
 [licenses]

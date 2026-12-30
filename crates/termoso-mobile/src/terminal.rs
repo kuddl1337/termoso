@@ -46,9 +46,9 @@ impl TerminalPalette {
     /// Termoso Dark.
     pub fn termoso_dark() -> Self {
         Self {
-            foreground: 0xF1F3F8,
-            background: 0x141826,
-            cursor: 0x2BB884,
+            foreground: 0xCFF5CA,
+            background: 0x020F01,
+            cursor: 0x15D00D,
             ansi: vec![
                 0x1A1E2B, 0xF25E61, 0x2BB884, 0xF2C94C, 0x5AA9E6, 0xC58AF9, 0x4FD1C5, 0xC9CDDA,
                 0x5A6076, 0xFF8285, 0x5FD0A4, 0xFFDB7A, 0x8CC5F0, 0xDBB3FF, 0x84E7DD, 0xF2F4FA,

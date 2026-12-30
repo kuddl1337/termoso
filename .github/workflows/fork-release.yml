@@ -1,0 +1,253 @@
+# Signed release of this fork: Windows x64, Android arm64, server amd64.
+#
+# Started by hand only, from main. The builds run without any secret. The one job
+# that signs runs in the protected environment `release`, so it waits for the
+# owner's approval, and it ends with a *draft* release: publishing stays a manual
+# step. See docs/FORK.md.
+name: Fork release
+
+on:
+  workflow_dispatch:
+    inputs:
+      fork_build:
+        description: "Fork build number N (1-99), release tag is vX.Y.Z-fork.N"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fork-release
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
+# No build caches on purpose: a release is built from the checkout only.
+jobs:
+  prepare:
+    name: version and preconditions
+    if: github.repository == 'kuddl1337/termoso' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - id: v
+        env:
+          FORK_BUILD: ${{ inputs.fork_build }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$FORK_BUILD" =~ ^[1-9][0-9]?$ ]] || { echo "::error::fork_build must be 1-99"; exit 1; }
+          base=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          [[ "$base" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::unexpected workspace version $base"; exit 1; }
+          version="$base-fork.$FORK_BUILD"
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$version" >/dev/null 2>&1; then
+            echo "::error::tag v$version already exists"; exit 1
+          fi
+          # Without required reviewers the signing job would not wait for anyone.
+          reviewers=$(gh api "repos/$GITHUB_REPOSITORY/environments/release" \
+            --jq '[.protection_rules[].type] | index("required_reviewers") != null' || echo false)
+          [ "$reviewers" = true ] \
+            || { echo "::error::environment 'release' is missing or has no required reviewers"; exit 1; }
+          # Public values the owner has to commit first (docs/FORK.md).
+          [ -s apps/android/release-cert.sha256 ] \
+            || { echo "::error::apps/android/release-cert.sha256 is missing"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  windows:
+    name: windows x64 installer
+    needs: prepare
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm ci --no-audit --no-fund
+        working-directory: apps/desktop
+      - name: Build (unsigned)
+        shell: bash
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          printf '{"version":"%s"}\n' "$VERSION" > src-tauri/fork-version.conf.json
+          npm run tauri build -- --ci --bundles nsis \
+            --config src-tauri/tauri.no-updater.conf.json --config src-tauri/fork-version.conf.json
+          mkdir out
+          cp ../../target/release/bundle/nsis/*-setup.exe "out/termoso-$VERSION-x64-setup.exe"
+        working-directory: apps/desktop
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: unsigned-windows
+          path: apps/desktop/out/*.exe
+          if-no-files-found: error
+          retention-days: 1
+
+  android:
+    name: android arm64 APK
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: |
+          rustup toolchain install stable --profile minimal && rustup default stable
+          rustup target add aarch64-linux-android
+          cargo install cargo-ndk --version 4.1.2 --locked
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+        with:
+          packages: platform-tools platforms;android-36 build-tools;36.0.0 ndk;27.2.12479018
+      - name: Build (unsigned)
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          FORK_BUILD: ${{ inputs.fork_build }}
+        run: |
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
+          ./gradlew --no-daemon --no-build-cache -Ptermoso.abis=arm64-v8a \
+            -Ptermoso.forkBuild="$FORK_BUILD" :app:assembleRelease
+          mkdir out
+          cp app/build/outputs/apk/release/app-release-unsigned.apk "out/termoso-$VERSION-arm64-v8a.apk"
+        working-directory: apps/android
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: unsigned-android
+          path: apps/android/out/*.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  server:
+    name: server image amd64
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          DOCKER_BUILDKIT=1 docker build --platform linux/amd64 -f deploy/Dockerfile -t "termoso-server:$VERSION" .
+          docker save "termoso-server:$VERSION" | gzip > "$RUNNER_TEMP/termoso-server-$VERSION-amd64.tar.gz"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: server
+          path: ${{ runner.temp }}/termoso-server-*.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+
+  # Signing and drafting share one job so that signed files never become workflow
+  # artifacts, which anyone signed in to GitHub could download from a public repo.
+  release:
+    name: sign and create draft release
+    needs: [prepare, windows, android, server]
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+      actions: read
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Signing tools
+        run: |
+          # --ignore-scripts: only the locked tauri CLI binary is needed here.
+          (cd apps/desktop && npm ci --ignore-scripts --no-audit --no-fund)
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends minisign
+          [ -x "$ANDROID_HOME/build-tools/36.0.0/apksigner" ] \
+            || "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0"
+      - name: Download the builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for a in unsigned-windows unsigned-android server; do
+            gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "$a" --dir assets
+          done
+          ls -l assets
+
+      - name: Sign the APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] \
+            || { echo "::error::Android signing secrets are not set"; exit 1; }
+          umask 077
+          ks="$RUNNER_TEMP/release.jks"
+          trap 'rm -f "$ks"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$ks"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign \
+            --ks "$ks" --ks-key-alias termoso --ks-pass env:KEYSTORE_PASSWORD \
+            --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true \
+            --v4-signing-enabled false "assets/termoso-$VERSION-arm64-v8a.apk"
+
+      - name: Sign the Windows installer
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          [ -n "$TAURI_SIGNING_PRIVATE_KEY" ] && [ -n "$TAURI_SIGNING_PRIVATE_KEY_PASSWORD" ] \
+            || { echo "::error::updater signing secrets are not set"; exit 1; }
+          apps/desktop/node_modules/.bin/tauri signer sign --app-version "$VERSION" \
+            "assets/termoso-$VERSION-x64-setup.exe" > /dev/null
+
+      - name: Check both signatures against the committed public values
+        run: |
+          want=$(tr -d ': \r\n' < apps/android/release-cert.sha256 | tr 'A-F' 'a-f')
+          got=$("$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "assets/termoso-$VERSION-arm64-v8a.apk" \
+            | sed -n 's/.*certificate SHA-256 digest: *//p' | sort -u)
+          [ "$got" = "$want" ] || { echo "::error::APK certificate differs from release-cert.sha256"; exit 1; }
+          exe="assets/termoso-$VERSION-x64-setup.exe"
+          jq -r .plugins.updater.pubkey apps/desktop/src-tauri/tauri.conf.json | base64 -d > "$RUNNER_TEMP/updater.pub"
+          base64 -d "$exe.sig" > "$RUNNER_TEMP/installer.minisig"
+          minisign -V -p "$RUNNER_TEMP/updater.pub" -x "$RUNNER_TEMP/installer.minisig" -m "$exe" \
+            || { echo "::error::installer signature does not match the pubkey in tauri.conf.json"; exit 1; }
+
+      - name: Update manifest, checksums and draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$VERSION"
+          existing=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq ".[] | select(.tag_name == \"$tag\") | .id")
+          [ -z "$existing" ] || { echo "::error::a release for $tag already exists, delete the draft first"; exit 1; }
+          exe="termoso-$VERSION-x64-setup.exe"
+          jq -n --arg version "$VERSION" --arg date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg url "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$exe" \
+            --rawfile sig "assets/$exe.sig" \
+            '{version: $version, notes: "Termoso Fork \($version)", pub_date: $date,
+              platforms: {"windows-x86_64": {signature: $sig, url: $url},
+                          "windows-x86_64-nsis": {signature: $sig, url: $url}}}' > assets/latest.json
+          (cd assets && sha256sum -- * > ../SHA256SUMS.txt) && mv SHA256SUMS.txt assets/
+          cat > "$RUNNER_TEMP/notes.md" <<NOTES
+          Termoso Fork $VERSION, a modified build of termoso/termoso (AGPL-3.0). Source: commit $GITHUB_SHA.
+
+          - Windows x64: $exe (no code signing certificate, SmartScreen may warn)
+          - Android arm64: termoso-$VERSION-arm64-v8a.apk
+          - Server amd64: docker load -i termoso-server-$VERSION-amd64.tar.gz
+          NOTES
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" \
+            --title "Termoso Fork $VERSION" --notes-file "$RUNNER_TEMP/notes.md" assets/*

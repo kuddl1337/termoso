@@ -16,12 +16,13 @@ use crate::state::AppState;
 
 pub const UPDATE_EVENT: &str = "update";
 
-/// Off until this fork has its own feed and signing key: the key in
-/// `tauri.conf.json` is still the original project's, so no feed is contacted.
-pub const UPDATES_ENABLED: bool = false;
+/// Updates come from this fork's GitHub releases and must be signed with the
+/// fork's own key (`tauri.conf.json`).
+pub const UPDATES_ENABLED: bool = true;
 
-/// Release feed used when `Settings::update_url` is empty. Placeholder.
-pub const DEFAULT_FEED: &str = "https://updates.invalid/latest.json";
+/// Release feed used when `Settings::update_url` is empty.
+pub const DEFAULT_FEED: &str =
+    "https://github.com/kuddl1337/termoso/releases/latest/download/latest.json";
 
 /// Pending update found by the last check; kept in Rust so the webview only
 /// ever sees metadata.

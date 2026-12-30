@@ -1,5 +1,12 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Termoso Fork",
-  "identifier": "io.github.kuddl1337.termoso"
+  "identifier": "io.github.kuddl1337.termoso",
+  "bundle": {
+    "windows": {
+      "nsis": {
+        "installerIcon": "icons/icon.ico"
+      }
+    }
+  }
 }

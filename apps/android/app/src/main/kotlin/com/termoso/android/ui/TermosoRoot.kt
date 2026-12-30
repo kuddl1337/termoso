@@ -47,6 +47,8 @@ import com.termoso.android.ui.components.IconTile
 import com.termoso.android.ui.security.AuthResult
 import com.termoso.android.ui.security.authenticateDevice
 import com.termoso.android.ui.security.findFragmentActivity
+import com.termoso.android.ui.settings.UpdateHost
+import com.termoso.android.ui.settings.updatesEnabled
 import com.termoso.android.ui.shell.MainShell
 import com.termoso.android.ui.welcome.WelcomeScreen
 import kotlinx.coroutines.launch
@@ -154,6 +156,8 @@ fun TermosoRoot(container: AppContainer, vault: VaultState) {
                         )
                     }
                 }
+                // Never over the lock screen: a dialog is its own window.
+                if (updatesEnabled && !gated && settings.welcomeSeen) UpdateHost()
                 if (gated && container.appPin.isSet) {
                     PinLockScreen(container.appPin, onUnlocked = { container.ungate() })
                 } else if (gated) {

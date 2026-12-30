@@ -94,8 +94,9 @@ pub struct MobileSettings {
     #[serde(default = "default_app_theme")]
     pub app_theme: String,
     /// Derive the app palette from the device wallpaper colours (Material
-    /// You, Android 12+). The terminal keeps its own theme either way.
-    #[serde(default = "default_true")]
+    /// You, Android 12+). Off by default in this fork, so the Hacker Green
+    /// app palette applies. The terminal keeps its own theme either way.
+    #[serde(default)]
     pub dynamic_color: bool,
     /// `list` | `grid`.
     #[serde(default = "default_view")]
@@ -221,7 +222,7 @@ impl Default for MobileSettings {
     fn default() -> Self {
         Self {
             app_theme: default_app_theme(),
-            dynamic_color: true,
+            dynamic_color: false,
             hosts_view: default_view(),
             terminal_theme: default_theme(),
             terminal_font_size: default_font_size(),
