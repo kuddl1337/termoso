@@ -1880,7 +1880,9 @@ async fn pump(
                             if dirty {
                                 inner.listener.on_render();
                             }
-                            // An exit status (SSH) or a clean Mosh shutdown; a
+                            // Only reached when the far end said so: an SSH exit
+                            // status, or Mosh's shutdown handshake (no code). A
+                            // lost connection arrives as `Closed` or `Error`. A
                             // signal counts as a drop, as on the desktop.
                             if signal.is_none() {
                                 inner.ended_by_exit.store(true, Ordering::SeqCst);
