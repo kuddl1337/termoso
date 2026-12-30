@@ -139,10 +139,16 @@ Bewertung der Meldungen vom 26.12.2026 (Alerts 1–15):
 
 - `bcprov`, `bcpkix`, `jose4j`, `jdom2`, `commons-lang3`, `httpclient`: nur auf dem
   Build-Classpath des Android-Gradle-Plugins, nicht in der APK.
-- `glib`: nur Linux-Desktop, wird nicht gebaut. `russh` 0.65.0: nur `fuzz/`.
+- `glib`: nur Linux-Desktop, wird nicht gebaut. `russh` 0.65.0: nur `fuzz/`
+  (Update: Dependabot-PR #19). `rsa` in `fuzz/` (#20) baut nicht, solange der Server
+  `rsa` 0.9 nutzt.
 - `rsa`: Server (0.9.10, über `openidconnect`; private Operationen laufen laut
   `deny.toml` in AWS-LC) und Apps (0.10.0-rc.18, fest von `russh` 0.65 verlangt).
   Behebung erst mit neuerem `russh`/`openidconnect`, abwarten auf das Original.
+
+30.12.2026: `cargo deny` meldete `zbus`/`zvariant` (RUSTSEC-2026-0724, -0740, -0741,
+nur Linux-Desktop) und die zurückgezogene Version `field-offset` 0.3.6. Behoben durch
+Patch-Updates im `Cargo.lock`.
 
 ## Offen
 
