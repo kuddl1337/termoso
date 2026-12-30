@@ -911,6 +911,7 @@ async fn telnet_quick_and_saved_host() {
     wait_text(&session, "login:");
     session.disconnect();
     rec.wait_state(|s| matches!(s, SessionState::Closed { .. }));
+    assert!(!session.ended_by_exit());
 
     // An SSH-only host has no Telnet section to pick.
     let mut d = app
@@ -1068,6 +1069,7 @@ async fn quick_connect_password_flow() {
     session.write(b"exit\r".to_vec());
     let st = rec.wait_state(|s| matches!(s, SessionState::Closed { .. }));
     assert!(matches!(st, SessionState::Closed { .. }));
+    assert!(session.ended_by_exit());
     assert!(*rec.renders.lock().unwrap() > 0);
 
     let kh = app.known_hosts().unwrap();

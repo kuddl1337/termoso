@@ -280,7 +280,7 @@ class SessionManager(
     /**
      * Auto-reconnect: when the device gets a (new) network, every remote session
      * that dropped on its own comes back. A session closed by the user is gone
-     * from the list, so anything still here in Closed/Failed is an unexpected drop.
+     * from the list; one whose shell ended (`exit`) stays as a tab and is left alone.
      */
     private fun watchNetwork() {
         val cm = context.getSystemService(ConnectivityManager::class.java) ?: return
@@ -305,7 +305,7 @@ class SessionManager(
             // Let routes settle; a captive portal or DNS that is not up yet fails anyway.
             delay(1500)
             val dropped = _sessions.value.filter { s ->
-                s.reconnectable && (s.hostId != null || s.quick != null) &&
+                s.reconnectable && (s.hostId != null || s.quick != null) && !s.rust.endedByExit() &&
                     s.state.value.let { it is SessionState.Closed || it is SessionState.Failed }
             }
             for (s in dropped) runCatching { reconnect(s.id) }
