@@ -148,7 +148,8 @@ Bewertung der Meldungen vom 26.12.2026 (Alerts 1–15):
 
 30.12.2026: `cargo deny` meldete `zbus`/`zvariant` (RUSTSEC-2026-0724, -0740, -0741,
 nur Linux-Desktop) und die zurückgezogene Version `field-offset` 0.3.6. Behoben durch
-Patch-Updates im `Cargo.lock`.
+Patch-Updates im `Cargo.lock`. Ebenso `minimatch`
+(GHSA-p9q2-3w37-w9wr, nur Build-Werkzeug) in beiden `package-lock.json`.
 
 ## Offen
 
