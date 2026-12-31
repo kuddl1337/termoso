@@ -17,9 +17,13 @@ export function armDoubleClick(
   if (click.button !== 0 || click.detail !== 1) return;
 
   let claimed = false;
+  // Only the rest of this double-click: a click from the keyboard (Enter or Space
+  // on a button) reports 0 and must reach the dialog that connecting opens.
   const swallow = (e: Event) => {
+    if ((e as MouseEvent).detail !== 2) return;
     e.preventDefault();
     e.stopPropagation();
+    if (e.type === "dblclick") disarm();
   };
   const onMouseDown = (e: Event) => {
     const { button, detail } = e as MouseEvent;
