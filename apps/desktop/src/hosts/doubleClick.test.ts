@@ -32,6 +32,29 @@ describe("armDoubleClick", () => {
     expect(connect).toHaveBeenCalledTimes(1);
   });
 
+  it("lets keyboard clicks through right after the double-click", () => {
+    const target = new EventTarget();
+    armDoubleClick(first, vi.fn(), target);
+    press(target, "mousedown", 2);
+
+    // Enter on the focused button of the host key prompt, before the mouse button is up.
+    expect(press(target, "click", 0).defaultPrevented).toBe(false);
+    expect(press(target, "click", 2).defaultPrevented).toBe(true);
+    expect(press(target, "dblclick", 2).defaultPrevented).toBe(true);
+    expect(press(target, "click", 0).defaultPrevented).toBe(false);
+  });
+
+  it("stops listening once the double-click is over", () => {
+    const target = new EventTarget();
+    armDoubleClick(first, vi.fn(), target);
+    press(target, "mousedown", 2);
+    press(target, "click", 2);
+    press(target, "dblclick", 2);
+
+    expect(press(target, "click", 2).defaultPrevented).toBe(false);
+    expect(press(target, "dblclick", 2).defaultPrevented).toBe(false);
+  });
+
   it("ignores a later, separate click", () => {
     const target = new EventTarget();
     const connect = vi.fn();
