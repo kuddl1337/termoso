@@ -419,20 +419,57 @@ impl Store {
             .collect()
     }
 
-    /// Record a successful push: adopt server version/seq, clear dirty.
-    pub fn mark_pushed(&self, id: Uuid, version: i64, seq: i64) -> Result<()> {
+    /// Record a successful push of `pushed`, the row as it was read for the
+    /// request: adopt the server version/seq and clear dirty. The row may have
+    /// changed while the request was under way; such a change is kept dirty on
+    /// top of the new server version so the next push carries it. Returns
+    /// whether the row is now in step with the server.
+    pub fn mark_pushed(&self, pushed: &EntityRow, version: i64, seq: i64) -> Result<bool> {
+        let id = pushed.id.to_string();
+        // One lock for all statements, so no write can slip in between them.
         let conn = self.conn();
-        let removed = conn.execute(
-            "DELETE FROM entities WHERE id = ?1 AND deleted = 1",
-            params![id.to_string()],
-        )?;
-        if removed == 0 {
-            conn.execute(
-                "UPDATE entities SET version = ?2, seq = ?3, dirty = 0 WHERE id = ?1",
-                params![id.to_string(), version, seq],
+        let rebase = "UPDATE entities SET version = ?2, seq = ?3, dirty = 1 WHERE id = ?1";
+        if pushed.deleted {
+            let removed = conn.execute(
+                "DELETE FROM entities WHERE id = ?1 AND deleted = 1",
+                params![id],
             )?;
+            if removed > 0 {
+                return Ok(true);
+            }
+            // Written again under the same id meanwhile: it goes on top of the
+            // server's tombstone.
+            return Ok(conn.execute(rebase, params![id, version, seq])? == 0);
         }
-        Ok(())
+        // Every write encrypts under a fresh nonce, so equal data means untouched.
+        let clean = conn.execute(
+            "UPDATE entities SET version = ?2, seq = ?3, dirty = 0
+             WHERE id = ?1 AND deleted = 0 AND data = ?4",
+            params![id, version, seq, pushed.data],
+        )?;
+        if clean > 0 {
+            return Ok(true);
+        }
+        if conn.execute(rebase, params![id, version, seq])? > 0 {
+            return Ok(false);
+        }
+        // Deleted before it had a server version, so `delete` dropped the row.
+        // The server has it now: leave a tombstone for the next push.
+        let tombstone = conn.execute(
+            "INSERT INTO entities (id, kind, vault_id, version, seq, deleted, key_version, data, updated_at, dirty)
+             SELECT ?1, ?2, ?3, ?4, ?5, 1, ?6, '', ?7, 1
+             WHERE ?4 > 0 AND EXISTS (SELECT 1 FROM vaults WHERE id = ?3)",
+            params![
+                id,
+                pushed.kind,
+                pushed.vault_id.to_string(),
+                version,
+                seq,
+                pushed.key_version,
+                Utc::now().to_rfc3339(),
+            ],
+        )?;
+        Ok(tombstone == 0)
     }
 
     /// Overwrite the local row with the server copy (clears dirty). Tombstones
@@ -867,7 +904,7 @@ mod tests {
         assert_eq!(rows.len(), 1);
         assert_eq!(rows[0].to_change().base_version, None);
 
-        s.mark_pushed(id, 1, 7).unwrap();
+        assert!(s.mark_pushed(&rows[0], 1, 7).unwrap());
         assert!(s.dirty_rows(v).unwrap().is_empty());
         assert_eq!(s.require::<Tag>(id).unwrap().version, 1);
 
@@ -877,7 +914,118 @@ mod tests {
         assert!(rows[0].deleted);
         assert_eq!(rows[0].to_delete().base_version, 1);
         assert!(s.get::<Tag>(id).unwrap().is_none());
-        s.mark_pushed(id, 2, 8).unwrap();
+        assert!(s.mark_pushed(&rows[0], 2, 8).unwrap());
+        assert!(s.row(id).unwrap().is_none());
+    }
+
+    fn tag(label: &str) -> Tag {
+        Tag {
+            label: label.into(),
+            color: None,
+        }
+    }
+
+    /// A store with one synced vault.
+    fn synced() -> (Store, Uuid) {
+        let s = store();
+        let v = Uuid::new_v4();
+        s.upsert_vault(
+            v,
+            LocalVaultKind::Personal,
+            "P",
+            None,
+            VaultRole::Manager,
+            Some(&SymmetricKey::generate()),
+            1,
+        )
+        .unwrap();
+        (s, v)
+    }
+
+    /// The row as the sync engine reads it for a push request.
+    fn in_flight(s: &Store, v: Uuid, id: Uuid) -> EntityRow {
+        let rows = s.dirty_rows(v).unwrap();
+        rows.into_iter().find(|r| r.id == id).unwrap()
+    }
+
+    #[test]
+    fn edit_during_push_stays_dirty() {
+        let (s, v) = synced();
+        let id = s.insert(v, &tag("one")).unwrap();
+        let pushed = in_flight(&s, v, id);
+        // The user saves again before the server answers.
+        s.update(id, &tag("two")).unwrap();
+
+        assert!(!s.mark_pushed(&pushed, 1, 7).unwrap());
+        let next = in_flight(&s, v, id);
+        assert_eq!(next.to_change().base_version, Some(1));
+        assert_eq!(s.require::<Tag>(id).unwrap().data.label, "two");
+
+        assert!(s.mark_pushed(&next, 2, 8).unwrap());
+        assert!(s.dirty_rows(v).unwrap().is_empty());
+    }
+
+    #[test]
+    fn delete_during_first_push_leaves_a_tombstone() {
+        let (s, v) = synced();
+        let id = s.insert(v, &tag("one")).unwrap();
+        let pushed = in_flight(&s, v, id);
+        // Never pushed as far as the store knows, so the row is dropped.
+        s.delete(id).unwrap();
+        assert!(s.row(id).unwrap().is_none());
+
+        assert!(!s.mark_pushed(&pushed, 1, 7).unwrap());
+        let next = in_flight(&s, v, id);
+        assert!(next.deleted);
+        assert_eq!(next.to_delete().base_version, 1);
+        assert!(s.get::<Tag>(id).unwrap().is_none());
+
+        assert!(s.mark_pushed(&next, 2, 8).unwrap());
+        assert!(s.row(id).unwrap().is_none());
+    }
+
+    #[test]
+    fn delete_during_push_of_an_edit_is_pushed_next() {
+        let (s, v) = synced();
+        let id = s.insert(v, &tag("one")).unwrap();
+        assert!(s.mark_pushed(&in_flight(&s, v, id), 1, 7).unwrap());
+        s.update(id, &tag("two")).unwrap();
+        let pushed = in_flight(&s, v, id);
+        s.delete(id).unwrap();
+
+        assert!(!s.mark_pushed(&pushed, 2, 8).unwrap());
+        let next = in_flight(&s, v, id);
+        assert!(next.deleted);
+        assert_eq!(next.to_delete().base_version, 2);
+    }
+
+    #[test]
+    fn write_during_push_of_a_delete_is_kept() {
+        let (s, v) = synced();
+        let id = s.insert(v, &tag("one")).unwrap();
+        assert!(s.mark_pushed(&in_flight(&s, v, id), 1, 7).unwrap());
+        s.delete(id).unwrap();
+        let pushed = in_flight(&s, v, id);
+        // Restored under the same id while the delete was on its way.
+        s.put_with_id(v, id, &tag("back")).unwrap();
+
+        assert!(!s.mark_pushed(&pushed, 2, 8).unwrap());
+        let next = in_flight(&s, v, id);
+        assert!(!next.deleted);
+        assert_eq!(next.to_change().base_version, Some(2));
+        assert_eq!(s.require::<Tag>(id).unwrap().data.label, "back");
+    }
+
+    #[test]
+    fn push_result_for_a_vault_that_is_gone_is_dropped() {
+        let (s, v) = synced();
+        let id = s.insert(v, &tag("one")).unwrap();
+        let pushed = in_flight(&s, v, id);
+        s.conn()
+            .execute("DELETE FROM vaults WHERE id = ?1", params![v.to_string()])
+            .unwrap();
+
+        assert!(s.mark_pushed(&pushed, 1, 7).unwrap());
         assert!(s.row(id).unwrap().is_none());
     }
 

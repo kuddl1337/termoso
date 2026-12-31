@@ -473,7 +473,7 @@ impl SyncEngine {
                         req.deletes.push(r.to_delete());
                     } else {
                         // Created and deleted before the server saw it.
-                        self.store.mark_pushed(r.id, 0, 0)?;
+                        self.store.mark_pushed(r, 0, 0)?;
                     }
                 } else {
                     req.changes.push(r.to_change());
@@ -486,15 +486,27 @@ impl SyncEngine {
             for res in resp.results {
                 match res {
                     PushResult::Ok { id, version, seq } => {
-                        self.store.mark_pushed(id, version, seq)?;
+                        let Some(pushed) = by_id.get(&id) else {
+                            continue;
+                        };
+                        // Changed again while the request was under way:
+                        // push what is there now.
+                        if !self.store.mark_pushed(pushed, version, seq)? {
+                            retry = true;
+                        }
                         report.pushed += 1;
                     }
                     PushResult::Conflict { id, server } => {
                         report.conflicts += 1;
-                        let Some(local) = by_id.get(&id) else {
+                        if !by_id.contains_key(&id) {
+                            continue;
+                        }
+                        // The row as it is now, not as it was sent: an edit
+                        // made meanwhile must not lose to an older server copy.
+                        let Some(local) = self.store.row(id)? else {
                             continue;
                         };
-                        if self.resolve_conflict(local, &server)? {
+                        if self.resolve_conflict(&local, &server)? {
                             retry = true;
                         }
                     }
@@ -502,7 +514,9 @@ impl SyncEngine {
                         if code == termoso_proto::error::codes::NOT_FOUND {
                             // The server never had it (or purged the tombstone).
                             match by_id.get(&id) {
-                                Some(r) if r.deleted => self.store.mark_pushed(id, 0, 0)?,
+                                Some(r) if r.deleted => {
+                                    self.store.mark_pushed(r, 0, 0)?;
+                                }
                                 Some(_) => {
                                     self.store.rebase_local(id, 0, 0)?;
                                     retry = true;

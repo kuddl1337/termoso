@@ -816,7 +816,8 @@ mod tests {
                 &serde_json::json!({"label": "a"}),
             )
             .unwrap();
-        store.mark_pushed(host_id, 1, 1).unwrap();
+        let pushed = store.row(host_id).unwrap().unwrap();
+        store.mark_pushed(&pushed, 1, 1).unwrap();
         assert_eq!(store.pending_changes().unwrap(), 0);
         let new_personal = SymmetricKey::generate();
         store.set_vault_cursor(personal, 42).unwrap();
@@ -878,7 +879,8 @@ mod tests {
                 &serde_json::json!({"label": "a"}),
             )
             .unwrap();
-        store.mark_pushed(host_id, 1, 1).unwrap();
+        let pushed = store.row(host_id).unwrap().unwrap();
+        store.mark_pushed(&pushed, 1, 1).unwrap();
 
         let evil = SymmetricKey::generate();
         let holds_real = |store: &Store| {
